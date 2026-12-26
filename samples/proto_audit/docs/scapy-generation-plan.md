@@ -496,6 +496,45 @@ prints the remaining no-IR list (the Phase 5 worklist). The remaining
 Wireshark C dissectors, so their paths are the Lua/ASN.1 extractors or
 hand-written layers.
 
+**Status (template-repair claims):** the fifth leg — the 5.17 rejection
+list re-audited one by one; four of the documented causes were repairable
+without weakening the claim discipline. EAP_AKA/EAP_SIM ("empty body
+— the def would be the generic EAP header"): the bodies dissect under
+the shared `eap` layer (Wireshark has no eap-aka/eap-sim dissector),
+so the claims dissect their own enriched templates — an EAP-AKA
+Challenge (AT_RAND/AT_AUTN/AT_MAC, RFC 4187) and an EAP-SIM Start
+(AT_VERSION_LIST, RFC 4186) — via a per-claim slot override
+(`template_claim_slot`; the name-table slots stay eap-aka/eap-sim so
+the `--pcap` single-capture path, which runs first and claims by slot,
+can never adopt a generic EAP frame as EAP-AKA's def — the gates pass
+`--pcap combo.pcap`, and an EAP-Success frame there was initially
+claimed until the override keyed the slot to the template path only).
+Flat claim = the fixed header (code/id/len/type/subtype/reserved) plus
+the three AT wrappers as same-named fields (the generator disambiguates
+attribute/attribute_2/attribute_3) — a complete 80-byte Challenge
+layout, no overlap. RTMP ("template dissects as rtmpt"): that IS the
+Adobe dissector — tshark's `rtmp` is AppleTalk's Routing Table
+Maintenance Protocol, a mapping error; slot fixed to `rtmpt` and the
+claim moves to the tree path (the handshake nests under an UNNAMED
+size-1537 wrapper that the flat parse keeps as one fieldless blob):
+c0 (1B) + c1 (1536B), the C0+C1 fixed handshake. EtherType_TSN
+("dissected as rtag, not ieee8021cb"): `rtag` is the real 0xF1C1
+dissector (reserved/seqno/protocol — 6 bytes); `ieee8021cb` is a second,
+never-fired alias name — slot fixed. This lands package 319 → **323 of
+339** (no-IR 20 → **16**), cross-gen 524 → **528** (93.1%), build
+493 → **497** (EAP_AKA/EAP_SIM initially length-mismatched — the
+templates' EAP length field was 4+body instead of 5+body, the layer
+size one short of the fields' sum; fixed in the templates), stack
+195 → **197** (RTMP via TCP:1935, EtherType_TSN via EtherType 0xF1C1;
+EAP_AKA/EAP_SIM chain on `_always` routes by design, named in the
+report). Round-trip unchanged: 562/563+2, all four byte_exact with
+richer walks (EAP_AKA 9 field values, EAP_SIM 7, validate Gold 9/9,
+7/7, 2/2, 3/3). The remaining 16 are slot-less in every source the
+repo owns — they exist only as Wireshark C dissectors, so their paths
+are the Lua/ASN.1 extractors, the RTP decode-as repair follow-up
+(RTP_H264/H265/MPEG — the claim layers sit 12 bytes deeper than the
+route dispatch, the walk would mis-align), or hand-written layers.
+
 ## 5. Milestones
 
 | Milestone | Metric |
@@ -503,9 +542,9 @@ hand-written layers.
 | M1 (Phase 0) | ✅ Bucket table for all 390 failures; ratchet gate in CI (`proto-audit-scapy-crossgen`) |
 | M2 (Phase 1) | ✅ Class-level cross-gen ≥ 90% curated pass (418/419 testable = 99.8%) |
 | M3 (Phase 2) | ✅ Synthesized stacks chain through generated classes (115/567 chained, 0 raw; `proto-audit-scapy-stack` gate) — 114 after the OCSP route correction (Phase 5: OCSP rides HTTP, not TCP:80) |
-| M4 (Phase 3) | ✅ Byte-exact build ratchet (`proto-audit-scapy-build` gate) — 410 → **493** with the Phase 5 corpus-IR + template-IR claims + the DPDK last-resort source; 0 first-diff |
-| M5 (Phase 4) | ✅ Importable `scapy/proto_audit/` package (313 modules: 308 generated + 5 hand-written; drift + smoke gate); kits verified — eCPRI [#5365](https://github.com/secdev/scapy/pull/5365), sFlow [#5366](https://github.com/secdev/scapy/pull/5366), TWAMP [#5378](https://github.com/secdev/scapy/pull/5378), NVMe/TCP [#5380](https://github.com/secdev/scapy/pull/5380) (submitted; the in-repo home is the package) |
-| M6 (Phase 5) | ⏳ Under way: hand-written layers absorbed (4 kits + GUE) with the `proto-audit-scapy-handwritten` gate; corpus-PDML IR claims + template-IR claims (flat + tree) + embedded defs + the DPDK last-resort source land the no-IR drop (121 → 86 → 71 → **20**); stack 114 → **195**, cross-gen 418 → **524** |
+| M4 (Phase 3) | ✅ Byte-exact build ratchet (`proto-audit-scapy-build` gate) — 410 → **497** with the Phase 5 corpus-IR + template-IR claims (incl. the template-repair leg) + the DPDK last-resort source; 0 first-diff |
+| M5 (Phase 4) | ✅ Importable `scapy/proto_audit/` package (**317 modules**: 312 generated + 5 hand-written; drift + smoke gate); kits verified — eCPRI [#5365](https://github.com/secdev/scapy/pull/5365), sFlow [#5366](https://github.com/secdev/scapy/pull/5366), TWAMP [#5378](https://github.com/secdev/scapy/pull/5378), NVMe/TCP [#5380](https://github.com/secdev/scapy/pull/5380) (submitted; the in-repo home is the package) |
+| M6 (Phase 5) | ⏳ Under way: hand-written layers absorbed (4 kits + GUE) with the `proto-audit-scapy-handwritten` gate; corpus-PDML IR claims + template-IR claims (flat + tree) + the template-repair leg + embedded defs + the DPDK last-resort source land the no-IR drop (121 → 86 → 71 → 20 → **16**); stack 114 → **197**, cross-gen 418 → **528**, build 410 → **497** |
 
 ## 6. Non-goals
 

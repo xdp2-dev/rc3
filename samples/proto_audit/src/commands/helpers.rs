@@ -92,15 +92,16 @@ const CORPUS_IR_CLAIMS: &[(&str, &str)] = &[
 /// handshake, not a Connection Manager message), DTLS_13/Thread/XCP
 /// (no layer under stock dissection), GTP_Prime/MPLS-OAM (layer but no
 /// named fields), DoT (the DNS body stays encrypted under TLS),
-/// EAP_AKA/EAP_SIM (the EAP body is empty — the def would be the generic
-/// EAP header), SixInFour/SixToFour (tshark shows the inner ipv6 layer;
+/// SixInFour/SixToFour (tshark shows the inner ipv6 layer;
 /// the slot never appears as a proto element), H323 (template dissects
-/// only Q.931), RTMP (template dissects as rtmpt — the HTTP-tunnel
-/// variant), EtherType_TSN (dissected as rtag, not ieee8021cb),
+/// only Q.931),
 /// RTP_H264/H265/MPEG (need `rtp.pt` decode-as + valid codec payloads —
 /// the template-repair follow-up), HiGig2/PDCP (templates landed in the
 /// parallel round-trip increment — their IR comes from the DPDK
 /// net-header structs, a genuine struct source, so no template claim).
+/// Repaired in the leg-5 claims (see TEMPLATE_IR_CLAIMS): EAP_AKA/
+/// EAP_SIM (slot + body), RTMP (slot: the Adobe dissector is rtmpt),
+/// EtherType_TSN (slot: the layer is rtag).
 /// Also unclaimed — the dissectors nest their real fields under named
 /// ASN.1 wrappers (S1AP/NGAP/H245/T38/NNTP/Elasticsearch dissect fine,
 /// but `flatten_fields` keeps only the direct field level, and their
@@ -109,13 +110,33 @@ const CORPUS_IR_CLAIMS: &[(&str, &str)] = &[
 const TEMPLATE_IR_CLAIMS: &[&str] = &[
     "AMT", "ASTERIX", "AYIYA", "BMP", "BSSGP", "Babel", "CFLOW", "CMP",
     "COPS", "Cassandra", "Collectd", "Diameter_S6a", "DoH",
-    "EtherNet_IP", "FINGER", "GTP_U_V1", "GTPv2-C", "IEC-MMS",
+    "EAP_AKA", "EAP_SIM", "EtherNet_IP", "EtherType_TSN", "FINGER",
+    "GTP_U_V1", "GTPv2-C", "IEC-MMS",
     "IEC-SV", "Kafka", "Matter", "Memcache", "MongoDB",
     "OAM_LBM", "OAM_LTM", "PCEP", "RPKI_RTR", "RTCP_RR", "RTCP_SR",
     "R_GOOSE", "Redis", "SNMPv3", "SUA", "TIME",
     "TP-Link-SmartHome", "VRRP_IPv6", "WHOIS", "XMPP", "ZeroMQ",
     "Zigbee_ZCL", "Zigbee_ZDP", "gNMI", "gNOI", "gRPC",
 ];
+
+// The leg-5 template-repair claims (5.21) — each rejected in the 5.17
+// systematic pass with the cause now repaired:
+// - EAP_AKA/EAP_SIM: the slots eap-aka/eap-sim name dissectors that do
+//   not exist (the body dissects under the shared "eap" layer,
+//   eap.aka.*/eap.sim.* nested), and the bodies were empty — the def
+//   would have been the generic EAP header. Templates enriched to real
+//   attribute bodies (EAP-AKA Challenge with AT_RAND/AT_AUTN/AT_MAC,
+//   RFC 4187; EAP-SIM Start with AT_VERSION_LIST, RFC 4186) + a
+//   per-claim slot override (template_claim_slot: the eap-aka/eap-sim
+//   name-table slots stay, so the --pcap path can never adopt a generic
+//   EAP frame as EAP-AKA's def). Flat claim = the EAP-AKA/SIM fixed
+//   header (code/id/len/type/subtype/reserved) with the TLV attributes
+//   as the trailing payload — the nested AT_* fields overlap the flat
+//   layout (real-span wrappers, unlike S1AP's size-0 ones), so the flat
+//   parse is the honest shape.
+// - EtherType_TSN: the 0xF1C1 dissection is the "rtag" layer (3 named
+//   fields: reserved/seqno/protocol — 6 bytes); "ieee8021cb" is a
+//   second, never-fired alias name. Slot fixed to "rtag".
 
 /// Template-IR claims that need the TREE parse
 /// (`extract_protocol_from_pdml_tree`): tree-shaped dissectors (ASN.1/PER)
@@ -125,6 +146,10 @@ const TEMPLATE_IR_CLAIMS: &[&str] = &[
 /// yields named non-hidden fields under the wrappers —
 /// S1AP (procedureCode/criticality/id/…), NGAP (the same shape),
 /// H245 (sequenceNumber), T38 (seq_number/type_of_msg/t30_indicator).
+/// RTMP: the rtmpt handshake nests under an UNNAMED size-1537 wrapper
+/// field ("Handshake C0+C1") — the tree walk skips empty names and
+/// collects rtmpt.handshake.c0 (1B) + c1 (1536B): the C0+C1 fixed
+/// handshake layout (flat parse sees only the unnamed wrapper).
 /// NNTP stays rejected: its layer's only named field (`nntp.request`)
 /// is tshark-generated (hide="yes") and the response text rides an
 /// unnamed blob — the dissection has nothing to harvest, flat or
@@ -132,7 +157,7 @@ const TEMPLATE_IR_CLAIMS: &[&str] = &[
 /// payload blob (`elasticsearch.data`), correctly blocklisted — no
 /// header layout to claim.
 
-const TEMPLATE_IR_TREE_CLAIMS: &[&str] = &["S1AP", "NGAP", "H245", "T38"];
+const TEMPLATE_IR_TREE_CLAIMS: &[&str] = &["S1AP", "NGAP", "H245", "T38", "RTMP"];
 
 /// Find the protocol's own template capture — the round-trip plan's
 /// `load_pcap_template` directory resolution minus the parse (tshark
@@ -188,6 +213,20 @@ fn try_template_ir(
     let mut def = extractors::tshark::to_protocol_def(&pdml);
     def.name = proto.to_string();
     Some(def)
+}
+
+/// Per-claim slot overrides for the template path: the PDML layer name to
+/// dissect when it differs from the name-table tshark slot. EAP_AKA/
+/// EAP_SIM: Wireshark has no eap-aka/eap-sim dissector — the body dissects
+/// under the shared "eap" layer (eap.aka.*/eap.sim.* nested fields). The
+/// name-table slots stay eap-aka/eap-sim so the `--pcap` single-capture
+/// path (which runs before the template path and claims by slot) can never
+/// adopt a generic EAP frame from an unrelated capture as EAP-AKA's def.
+fn template_claim_slot<'a>(proto: &str, slot: &'a str) -> &'a str {
+    match proto {
+        "EAP_AKA" | "EAP_SIM" => "eap",
+        _ => slot,
+    }
 }
 
 /// The corpus PDML store parsed once per process: dissector name →
@@ -382,7 +421,9 @@ pub(crate) fn try_extract(
                 || TEMPLATE_IR_TREE_CLAIMS.contains(&proto)
             {
                 if let Some(slot) = names.as_ref().and_then(|n| n.tshark) {
-                    if let Some(def) = try_template_ir(proto, slot, paths) {
+                    if let Some(def) =
+                        try_template_ir(proto, template_claim_slot(proto, slot), paths)
+                    {
                         return Some(def);
                     }
                 }

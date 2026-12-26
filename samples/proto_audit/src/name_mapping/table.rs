@@ -1719,8 +1719,11 @@ pub fn protocol_table() -> Vec<ProtocolNames> {
             .rfcs(&[8866, 4566])
             .etherparse("SDPHeader", "src/proto_audit/sdp.rs")
             .libpcap("sdp_header", "pcap/proto_audit/sdp.h"),
+        // RTMP (Adobe): tshark's "rtmp" dissector is AppleTalk's Routing
+        // Table Maintenance Protocol — the Adobe RTMP dissector is "rtmpt"
+        // (native on tcp 1935, also carries the plain RTMP handshake)
         PN::new("RTMP", 12)
-            .xdp2("xdp2_parse_rtmp").tshark("rtmp").variable()
+            .xdp2("xdp2_parse_rtmp").tshark("rtmpt").variable()
             .etherparse("RTMPHeader", "src/proto_audit/rtmp.rs")
             .libpcap("rtmp_header", "pcap/proto_audit/rtmp.h"),
         // ── Modern Web / RPC ──
@@ -2136,8 +2139,11 @@ pub fn protocol_table() -> Vec<ProtocolNames> {
             .etherparse("DTLS13Header", "src/proto_audit/dtls_13.rs")
             .libpcap("dtls_13_header", "pcap/proto_audit/dtls_13.h"),
         // ── More Ethernet ──
+        // 802.1CB R-Tag: the ethertype 0xF1C1 dissector is "rtag" —
+        // "ieee8021cb" is a second, unregistered alias dissector name
+        // (tshark -G protocols lists both; the wire dissection is rtag)
         PN::new("EtherType_TSN", 14)
-            .xdp2("xdp2_parse_tsn").tshark("ieee8021cb").variable()
+            .xdp2("xdp2_parse_tsn").tshark("rtag").variable()
             .ieee(&["802.1CB-2017"])
             .etherparse("TSNHeader", "src/proto_audit/tsn.rs")
             .libpcap("tsn_header", "pcap/proto_audit/tsn.h"),
