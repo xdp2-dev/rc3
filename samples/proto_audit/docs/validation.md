@@ -176,11 +176,16 @@ plus a per-protocol no-regression check vs the checked-in
 #### 7. Per-Source PCAP Parse (Implemented: tshark + native P2)
 
 **Command:** `proto-audit crosscheck --pcap FILE` (single capture,
-`--protocol` filter) or `--gold-scan` (every Gold protocol's template)
+`--protocol` filter) or `--gold-scan` (every Gold protocol's template;
+`--gate 95` enforces the Phase 3 acceptance target)
 
 Real captures are dissected by tshark (P1 oracle, PDML) and by the native
 IR parser (P2); field values are joined on byte ranges and disagreements
-reported. Scapy extraction over pcaps remains future work.
+reported. The gold-scan report ships in `nix build .#proto-audit-report`
+(`crosscheck.txt` + `crosscheck.json`): post-Phase 5 — 482 Gold protocols,
+475 with templates, 277 compared both-sides-present, 922/1912 field
+values agree (48.2% gate metric; 68 protocols at 100%). Scapy extraction
+over pcaps remains future work.
 
 #### 8. Generated PCAP Multi-Parse (Implemented: tshark + native P2)
 
