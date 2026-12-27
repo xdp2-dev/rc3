@@ -195,6 +195,28 @@ const TEMPLATE_IR_TREE_CLAIMS: &[&str] = &[
     // HTTP stayed rejected — see the retired-claims note above.
 ];
 
+/// Template-IR claims that need the BITS tree parse
+/// (`extract_protocol_from_pdml_tree_bits` + `to_protocol_def_bits`):
+/// bitfield-heavy dissectors whose every field is sub-byte or
+/// byte-crossing. The flat/`to_protocol_def_with` conversion multiplies
+/// byte sizes, so all sub-byte fields of a window collapse onto one
+/// offset and the (offset, size) dedup drops all but one — a 3-field
+/// NAL header becomes a 1-byte def. The bits parse reads each field's
+/// showname bit-position diagram (".... .... 0... .... = Transport
+/// Error Indicator"), which carries the exact bit offset and size, and
+/// collects leaves only (the h264/mp2t named wrappers overlap their
+/// children). All three ride the RTP payload_type dispatch —
+/// RTP_H264/RTP_H265 need the `rtp.pt==96,h264/h265` decode-as (PT 96
+/// is dynamic), RTP_MPEG dissects natively at PT 33 (mp2t, static);
+/// their defs are the NAL/TS header bitfields, aligned by the
+/// xdp2_headers RTP def (12 bytes — scapy's carries a 14th/15th `sync`
+/// byte that would start the child 2 bytes into the payload).
+pub(crate) const TEMPLATE_IR_BITS_CLAIMS: &[&str] = &[
+    "RTP_H264",
+    "RTP_H265",
+    "RTP_MPEG",
+];
+
 /// Find the protocol's own template capture — the round-trip plan's
 /// `load_pcap_template` directory resolution minus the parse (tshark
 /// reads the file itself).
@@ -239,14 +261,21 @@ fn try_template_ir(
     let xml =
         extractors::tshark::run_tshark_with_hints(&path, &paths.tshark_bin, 10, &hints)
             .ok()?;
-    let pdml = if TEMPLATE_IR_TREE_CLAIMS.contains(&proto) {
+    let pdml = if TEMPLATE_IR_BITS_CLAIMS.contains(&proto) {
+        let packets = extractors::tshark::parse_pdml_tree(&xml).ok()?;
+        extractors::tshark::extract_protocol_from_pdml_tree_bits(&packets, slot)?
+    } else if TEMPLATE_IR_TREE_CLAIMS.contains(&proto) {
         let packets = extractors::tshark::parse_pdml_tree(&xml).ok()?;
         extractors::tshark::extract_protocol_from_pdml_tree(&packets, slot)?
     } else {
         let packets = extractors::tshark::parse_pdml(&xml).ok()?;
         extractors::tshark::extract_protocol_from_pdml(&packets, slot)?
     };
-    let mut def = extractors::tshark::to_protocol_def(&pdml);
+    let mut def = if TEMPLATE_IR_BITS_CLAIMS.contains(&proto) {
+        extractors::tshark::to_protocol_def_bits(&pdml)
+    } else {
+        extractors::tshark::to_protocol_def(&pdml)
+    };
     def.name = proto.to_string();
     def.generation_source = Some("tshark-template-claim".to_string());
     Some(def)
@@ -437,15 +466,17 @@ pub(crate) fn try_extract(
             }
             // Phase 5 template path: dissect the protocol's own
             // round-trip template capture (allowlisted —
-            // TEMPLATE_IR_CLAIMS / TEMPLATE_IR_TREE_CLAIMS; each claim's
-            // dissection was reviewed). Runs BEFORE the single-capture
-            // path: a claim is a curated decision that this protocol's
-            // def comes from its own template — the generic combo-capture
-            // path must not eat it when the layer happens to appear in
-            // the shared capture too (VXLAN is in combo.pcap, so the
+            // TEMPLATE_IR_CLAIMS / TEMPLATE_IR_TREE_CLAIMS /
+            // TEMPLATE_IR_BITS_CLAIMS; each claim's dissection was
+            // reviewed). Runs BEFORE the single-capture path: a claim
+            // is a curated decision that this protocol's def comes
+            // from its own template — the generic combo-capture path
+            // must not eat it when the layer happens to appear in the
+            // shared capture too (VXLAN is in combo.pcap, so the
             // ir-def-quality batch would otherwise never fire).
             if TEMPLATE_IR_CLAIMS.contains(&proto)
                 || TEMPLATE_IR_TREE_CLAIMS.contains(&proto)
+                || TEMPLATE_IR_BITS_CLAIMS.contains(&proto)
             {
                 if let Some(slot) = names.as_ref().and_then(|n| n.tshark) {
                     if let Some(def) =

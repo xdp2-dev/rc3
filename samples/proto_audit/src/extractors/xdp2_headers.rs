@@ -246,3 +246,31 @@ struct sue_reliability_hdr {
         assert_eq!(def.min_header_bits, 64); // 8 bytes
     }
 }
+
+#[cfg(test)]
+mod rtp_debug_tests {
+    use super::*;
+
+    // Mirrors src/include/xdp2/proto_defs/transport/proto_rtp.h (kept inline
+    // so the test is hermetic — the header itself is covered by the
+    // proto-audit-c-check gate)
+    const RTP_HDR: &str = r#"
+struct rtp_header {
+	__u8 version:2, padding:1, extension:1, csrc_count:4;
+	__u8 marker:1, payload_type:7;
+	__be16 sequence;
+	__be32 timestamp;
+	__be32 ssrc;
+};
+"#;
+
+    #[test]
+    fn test_rtp_header_struct_parse() {
+        let out = extract_protocol(RTP_HDR, "rtp_header", "test");
+        let def = out.unwrap().expect("rtp_header def should extract");
+        assert_eq!(def.fields.len(), 9);
+        let pt = def.fields.iter().find(|f| f.name == "payload_type").unwrap();
+        assert_eq!((pt.offset_bits, pt.size_bits), (9, 7));
+        assert_eq!(def.min_header_bits, 96);
+    }
+}
