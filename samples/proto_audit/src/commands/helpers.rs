@@ -152,15 +152,16 @@ const TEMPLATE_IR_CLAIMS: &[&str] = &[
 // - EtherType_TSN: the 0xF1C1 dissection is the "rtag" layer (3 named
 //   fields: reserved/seqno/protocol — 6 bytes); "ieee8021cb" is a
 //   second, never-fired alias name. Slot fixed to "rtag".
-// - SMB (batch 2, retired with cause): the claim def itself is fine
-//   (15 deduped header fields, validate PASS 15/15) but the walk claims
-//   SMB at the TCP payload (byte 54, route dst_port 445) while the
-//   wire carries a 4-byte NBSS session header first — tshark dissects
-//   nbss@54 + smb@58, so every field reads 4 bytes early and the
-//   crosscheck join fails (measured: agree 3, gaps 26→33 with the
-//   claim). The fix is an NBSS protocol hop (name-table entry, TCP
-//   139/445 routes, 4-byte def + template), a protocol addition —
-//   deferred to the next def-enrichment batch.
+// - SMB (batch 2 retired, batch 3 RE-CLAIMED with the NBSS hop): the
+//   claim def itself was always fine (15 deduped header fields,
+//   validate PASS 15/15) but the walk claimed SMB at the TCP payload
+//   (byte 54, route dst_port 445) while the wire carries a 4-byte
+//   NBSS session header first — tshark dissects nbss@54 + smb@58, so
+//   every field read 4 bytes early and the crosscheck join failed
+//   (measured: agree 3, gaps 26→33 with the claim). Batch 3 added the
+//   NBSS protocol (name-table entry, TCP 139/445 routes, claim def
+//   from the smb.pcap alias) and re-routed SMB behind it
+//   ("SMB", "NBSS", "type", 0x00) — see TEMPLATE_IR_TREE_CLAIMS.
 
 /// Template-IR claims that need the TREE parse
 /// (`extract_protocol_from_pdml_tree`): tree-shaped dissectors (ASN.1/PER)
@@ -231,6 +232,12 @@ const TEMPLATE_IR_TREE_CLAIMS: &[&str] = &[
     // existing IEEE802.11 → Beacon route dispatches on frame_control
     // 0x0080 and the child starts at the parent's payload = the body).
     "IEEE802_11_Data", "IEEE802_11_Beacon",
+    // ir-def-quality batch 3: the NBSS hop. NBSS is claim-only (no
+    // xdp2/kernel/scapy def — the 4-byte session header has no in-repo
+    // struct); the claim extracts the nbss layer from the smb.pcap
+    // alias. SMB is re-claimed (batch-2 retirement, cause above — the
+    // NBSS routes now start the SMB layer at the session payload).
+    "NBSS", "SMB",
     // HTTP stayed rejected — see the retired-claims note above.
 ];
 
@@ -350,6 +357,26 @@ fn try_template_ir(
     } else {
         extractors::tshark::to_protocol_def(&pdml)
     };
+    // Carrier-layer min-header corrections (curated): the def conversion
+    // takes min_header from the PDML layer's size, which for a session/
+    // transport carrier spans the WHOLE PDU — tshark's nbss layer covers
+    // the 4-byte session header AND the SMB message it carries (51 bytes
+    // in the template). The walk's continuation and child routes key on
+    // min_header (parse_layer → header_length → min_len), so the carrier
+    // would swallow its own payload and the SMB child would start past
+    // the record. The fields describe exactly the 4-byte header
+    // (nbss.type + nbss.length) — pin the extent to them.
+    if proto == "NBSS" {
+        let described = def
+            .fields
+            .iter()
+            .map(|f| f.offset_bits + f.size_bits)
+            .max()
+            .unwrap_or(0);
+        if described > 0 {
+            def.min_header_bits = described;
+        }
+    }
     def.name = proto.to_string();
     def.generation_source = Some("tshark-template-claim".to_string());
     Some(def)

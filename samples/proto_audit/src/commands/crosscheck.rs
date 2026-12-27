@@ -56,6 +56,13 @@ struct FieldAgreement {
     /// layers; those fields are the sibling's, not this def's gaps —
     /// explained, and the agree credit belongs to the sibling's own entry
     p1_sibling: usize,
+    /// p1-only fields that belong to the ENCODING, not the protocol: the
+    /// ASN.1 PER engine emits its bookkeeping under `per.*` names
+    /// (extension_present_bit, optional_field_bit, open_type_length,
+    /// choice_extension_index …) inside the payload layer (h225, s1ap,
+    /// ngap, t38). The IR defs model the decoded structure, not the
+    /// encoder's framing bits — explained, same standing as re-views
+    p1_framing: usize,
     /// p1-only fields inside the fixed header that no P2 field covers —
     /// genuine gaps, they count in the gate denominator
     p1_gap: usize,
@@ -91,6 +98,7 @@ impl FieldAgreement {
         self.p1_review += other.p1_review;
         self.p1_beyond += other.p1_beyond;
         self.p1_sibling += other.p1_sibling;
+        self.p1_framing += other.p1_framing;
         self.p1_gap += other.p1_gap;
         if self.mismatch_examples.len() < 8 {
             self.mismatch_examples
@@ -488,6 +496,13 @@ fn compare_fields(
             }
         } else if beyond {
             a.p1_beyond += 1;
+        } else if is_framing_field(&f1.name) {
+            // Explained class 4: the encoding engine's bookkeeping — the
+            // ASN.1 PER framing bits tshark surfaces inside the payload
+            // layer (`per.extension_present_bit` …). Not decoded
+            // structure: no def models the encoder's optional/extension
+            // machinery, and the bits are not the payload layer's bytes.
+            a.p1_framing += 1;
         } else {
             a.p1_gap += 1;
             if a.gap_examples.len() < 8 {
@@ -505,6 +520,18 @@ fn compare_fields(
 
 /// Whether a P2 field's bit range overlaps the P1 field's bit range
 /// (P2 offsets are bit-granular; P1 byte-granular).
+/// Whether a p1-only field is the ENCODING ENGINE's bookkeeping, not a
+/// protocol field: Wireshark's ASN.1 PER dissector surfaces its framing
+/// decisions inside the payload layer under `per.*` names
+/// (per.extension_present_bit, per.optional_field_bit, per.open_type_length,
+/// per.choice_extension_index, per.small_number_bit … — see epan/per.c).
+/// Those bits are real wire bits of the PER ENCODING, but no protocol IR
+/// def models the encoder's optional/extension machinery; they are not
+/// the payload protocol's gaps (h225, s1ap, ngap, t38 in the corpus).
+fn is_framing_field(name: &str) -> bool {
+    name.starts_with("per.")
+}
+
 fn overlaps(f2: &packet_ir::FieldValue, f1: &packet_ir::FieldValue) -> bool {
     let start2 = f2.offset_bits as usize;
     let end2 = start2 + f2.size_bits as usize;
@@ -633,6 +660,7 @@ struct GoldSummary {
     p1_review: usize,
     p1_beyond: usize,
     p1_sibling: usize,
+    p1_framing: usize,
     p1_gap: usize,
     p2_only: usize,
     coverage_pct: f64,
@@ -738,6 +766,7 @@ fn gold_scan_mode(gate: f64, report: Option<&Path>, json_output: bool, paths: &S
         p1_review: 0,
         p1_beyond: 0,
         p1_sibling: 0,
+        p1_framing: 0,
         p1_gap: 0,
         p2_only: 0,
         coverage_pct: 0.0,
@@ -761,6 +790,7 @@ fn gold_scan_mode(gate: f64, report: Option<&Path>, json_output: bool, paths: &S
             summary.p1_review += e.fields.p1_review;
             summary.p1_beyond += e.fields.p1_beyond;
             summary.p1_sibling += e.fields.p1_sibling;
+            summary.p1_framing += e.fields.p1_framing;
             summary.p1_gap += e.fields.p1_gap;
             summary.p2_only += e.fields.p2_only;
             // Name histogram over the unexplained gaps
@@ -959,7 +989,7 @@ fn render_text(o: &CrosscheckOutput) -> String {
     );
     let _ = writeln!(
         out,
-        "fields: agree {}/{} ({:.1}%)  mismatch {}  p1-only {} (re-views {}, beyond-header {}, sibling-covered {}, gaps {})  p2-only {}",
+        "fields: agree {}/{} ({:.1}%)  mismatch {}  p1-only {} (re-views {}, beyond-header {}, sibling-covered {}, framing {}, gaps {})  p2-only {}",
         t.agree,
         t.p1_total,
         t.coverage() * 100.0,
@@ -968,6 +998,7 @@ fn render_text(o: &CrosscheckOutput) -> String {
         t.p1_review,
         t.p1_beyond,
         t.p1_sibling,
+        t.p1_framing,
         t.p1_gap,
         t.p2_only
     );
@@ -978,7 +1009,7 @@ fn render_text(o: &CrosscheckOutput) -> String {
             let f = &l.fields;
             let _ = writeln!(
                 out,
-                "  {:<16} @{:<5} P1 +{}B / P2 +{}B: agree {}/{} (cov {:.0}%) mismatch {} p1-only {} (rev {} beyond {} sib {} gap {}) p2-only {}",
+                "  {:<16} @{:<5} P1 +{}B / P2 +{}B: agree {}/{} (cov {:.0}%) mismatch {} p1-only {} (rev {} beyond {} sib {} frm {} gap {}) p2-only {}",
                 l.protocol,
                 l.offset,
                 l.p1_len,
@@ -991,6 +1022,7 @@ fn render_text(o: &CrosscheckOutput) -> String {
                 f.p1_review,
                 f.p1_beyond,
                 f.p1_sibling,
+                f.p1_framing,
                 f.p1_gap,
                 f.p2_only
             );
@@ -1032,21 +1064,21 @@ fn render_gold_text(s: &GoldSummary) -> String {
     );
     let _ = writeln!(
         out,
-        "compared: {} protocols — agree {}/{} ({:.1}%)  mismatch {}  p1-only {} (re-views {}, beyond-header {}, sibling-covered {})  gaps {}  p2-only {}",
-        s.compared, s.agree, s.p1_total, s.coverage_pct, s.byte_mismatch, s.p1_only, s.p1_review, s.p1_beyond, s.p1_sibling, s.p1_gap, s.p2_only
+        "compared: {} protocols — agree {}/{} ({:.1}%)  mismatch {}  p1-only {} (re-views {}, beyond-header {}, sibling-covered {}, framing {})  gaps {}  p2-only {}",
+        s.compared, s.agree, s.p1_total, s.coverage_pct, s.byte_mismatch, s.p1_only, s.p1_review, s.p1_beyond, s.p1_sibling, s.p1_framing, s.p1_gap, s.p2_only
     );
     out.push('\n');
     let _ = writeln!(
         out,
-        "{:<26} {:<20} {:>6} {:>5} {:>6} {:>5} {:>5} {:>5} {:>5} {:>6}",
-        "protocol", "template", "cov%", "p1", "agree", "mism", "rev", "beyond", "sib", "gaps"
+        "{:<26} {:<20} {:>6} {:>5} {:>6} {:>5} {:>5} {:>5} {:>5} {:>5} {:>6}",
+        "protocol", "template", "cov%", "p1", "agree", "mism", "rev", "beyond", "sib", "frm", "gaps"
     );
     let mut entries: Vec<&GoldEntry> = s.entries_detail.iter().collect();
     entries.sort_by(|a, b| a.coverage_pct.partial_cmp(&b.coverage_pct).unwrap());
     for e in entries {
         let _ = writeln!(
             out,
-            "{:<26} {:<20} {:>5.1}% {:>5} {:>6} {:>5} {:>5} {:>5} {:>5} {:>6}",
+            "{:<26} {:<20} {:>5.1}% {:>5} {:>6} {:>5} {:>5} {:>5} {:>5} {:>5} {:>6}",
             e.protocol,
             e.template,
             e.coverage_pct,
@@ -1056,6 +1088,7 @@ fn render_gold_text(s: &GoldSummary) -> String {
             e.fields.p1_review,
             e.fields.p1_beyond,
             e.fields.p1_sibling,
+            e.fields.p1_framing,
             e.fields.p1_gap
         );
     }
