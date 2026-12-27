@@ -152,6 +152,15 @@ const TEMPLATE_IR_CLAIMS: &[&str] = &[
 // - EtherType_TSN: the 0xF1C1 dissection is the "rtag" layer (3 named
 //   fields: reserved/seqno/protocol — 6 bytes); "ieee8021cb" is a
 //   second, never-fired alias name. Slot fixed to "rtag".
+// - SMB (batch 2, retired with cause): the claim def itself is fine
+//   (15 deduped header fields, validate PASS 15/15) but the walk claims
+//   SMB at the TCP payload (byte 54, route dst_port 445) while the
+//   wire carries a 4-byte NBSS session header first — tshark dissects
+//   nbss@54 + smb@58, so every field reads 4 bytes early and the
+//   crosscheck join fails (measured: agree 3, gaps 26→33 with the
+//   claim). The fix is an NBSS protocol hop (name-table entry, TCP
+//   139/445 routes, 4-byte def + template), a protocol addition —
+//   deferred to the next def-enrichment batch.
 
 /// Template-IR claims that need the TREE parse
 /// (`extract_protocol_from_pdml_tree`): tree-shaped dissectors (ASN.1/PER)
@@ -201,6 +210,10 @@ const TEMPLATE_IR_TREE_CLAIMS: &[&str] = &[
     // — MAD needs BTH context; P1-missing, the Phase 2 findings class).
     "IB AETH", "IB AtomicETH", "IB BTH", "IB DETH", "IB ImmDt",
     "IB RDETH", "IB RETH",
+    // RFC 3056: the 6to4 payload is an IPv6 packet — claimed via the
+    // template's `ipv6` layer (see template_claim_slot); the walk's
+    // IPv4 layer covers the enclosing ip.* fields.
+    "SixToFour",
     // HTTP stayed rejected — see the retired-claims note above.
 ];
 
@@ -357,6 +370,12 @@ fn template_claim_slot<'a>(proto: &str, slot: &'a str) -> &'a str {
         // the GTPv1 dissector (which would claim GTP-U's shape — and a
         // v1-only echo would never adopt a v2 PDU).
         "GTP-C" => "gtpv2",
+        // RFC 3056 6to4: the payload IS an IPv6 packet — tshark dissects
+        // the template as ip + ipv6 with no `6to4` layer (batch 1 rejected
+        // the claim for exactly that reason). The IPv6 header is the
+        // walk's SixToFour layer; the enclosing ip.* fields join the
+        // walk's IPv4 layer (sibling coverage).
+        "SixToFour" => "ipv6",
         _ => slot,
     }
 }
