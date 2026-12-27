@@ -1390,9 +1390,12 @@ fn test_build_stack_imap() {
 
 #[test]
 fn test_build_stack_smb() {
+    // NBSS (RFC 1002) carries SMB on TCP 139/445: TCP → NBSS (4-byte
+    // session header, type 0x00 = session message) → SMB. The stack's
+    // dispatch asserts the NBSS hop, so point them at the TCP parent.
     assert_stack(
         "SMB",
-        &["Ethernet", "IPv4", "TCP", "SMB"],
+        &["Ethernet", "IPv4", "TCP", "NBSS", "SMB"],
         2,
         "dst_port",
         445,
