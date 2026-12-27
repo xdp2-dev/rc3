@@ -18,7 +18,12 @@ pub(super) const LINK_ROOTS: &[(&str, u32)] = &[
     ("CAN", 227),        // DLT_CAN_SOCKETCAN
     ("CAN_FD", 227),     // DLT_CAN_SOCKETCAN
     ("CAN_XL", 227),     // DLT_CAN_SOCKETCAN
-    ("IEEE802.11", 105), // DLT_IEEE802_11
+    ("IEEE802.11", 105), // DLT_IEEE802_11 (generic root: first 105
+                         // registration wins; IEEE802_11_Data registers
+                         // below as a target-preferred root so its scan
+                         // roots at the MAC-header def instead of the
+                         // payload leaf — see root_for_link_type_as)
+    ("IEEE802_11_Data", 105), // DLT_IEEE802_11 (data-frame MAC header)
     ("IEEE802154", 195), // DLT_IEEE802_15_4
     ("Netlink", 253),    // DLT_NETLINK
     ("SLL", 113),        // DLT_LINUX_SLL

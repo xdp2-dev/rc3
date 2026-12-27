@@ -876,10 +876,27 @@ fn crosscheck_target(
                 .iter()
                 .find(|l| l.dissector.as_deref().is_some_and(|d| names.contains(&d)))
         });
-        let p2_layers = packet_parser::parse_packet(
+        // Walk with THIS protocol as the decode-as target, but ONLY for
+        // the root-preference case: a protocol that is one of its DLT's
+        // LINK_ROOTS (IEEE802_11_Data registers DLT 105 beside the
+        // generic IEEE802.11 root; CAN_FD beside CAN) roots the walk at
+        // its own def — otherwise the generic root claims the header and
+        // the target's layer parses at the wrong origin (the parent's
+        // payload) with no field overlap. The broader fallback paths
+        // (decode-as, overlays) stay locked to their explicit-target
+        // callers: the scan has always measured the generic walk, and
+        // unlocking them here would quietly change the acceptance
+        // denominator (314 → 456 compared on the batch-3 tree).
+        let target_hint = if generator::is_root(canonical) {
+            Some(canonical)
+        } else {
+            None
+        };
+        let p2_layers = packet_parser::parse_packet_as(
             &rec.data,
             pcapfile::PcapFile::link_type_for(&parsed, rec),
             ctx,
+            target_hint,
         );
         let l2 = p2_layers
             .iter()

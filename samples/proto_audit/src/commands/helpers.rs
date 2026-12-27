@@ -214,6 +214,23 @@ const TEMPLATE_IR_TREE_CLAIMS: &[&str] = &[
     // template's `ipv6` layer (see template_claim_slot); the walk's
     // IPv4 layer covers the enclosing ip.* fields.
     "SixToFour",
+    // ir-def-quality batch 3: OSPF/PCEP — the kernel/xdp2 defs carry the
+    // fixed header only (OSPF's instance_id/auth tail and hello body,
+    // PCEP's object headers, gap 14/13); the claims adopt tshark's own
+    // dissection of the protocol's template.
+    "OSPF", "PCEP",
+    // ir-def-quality batch 3: the 802.11 family. IEEE802_11_Data's
+    // name-table def (`xdp2_parse_ieee802_11_data`) is a deliberate
+    // payload leaf (`__u8 data[0]` — the MAC header belongs to the
+    // DLT-105 root `IEEE802.11`), so the target layer (tshark `wlan` =
+    // the MAC header) had NO P2 fields: the claim adopts the template's
+    // `wlan` layer and `LINK_ROOTS` registers IEEE802_11_Data as a
+    // DLT-105 root so the target scan roots AT it (the generic root
+    // stays IEEE802.11 — first registration wins). The Beacon's layer
+    // is the mgmt body (`wlan.mgt`, after the 24-byte MAC header — the
+    // existing IEEE802.11 → Beacon route dispatches on frame_control
+    // 0x0080 and the child starts at the parent's payload = the body).
+    "IEEE802_11_Data", "IEEE802_11_Beacon",
     // HTTP stayed rejected — see the retired-claims note above.
 ];
 
@@ -415,6 +432,12 @@ fn template_claim_slot<'a>(proto: &str, slot: &'a str) -> &'a str {
         // walk's SixToFour layer; the enclosing ip.* fields join the
         // walk's IPv4 layer (sibling coverage).
         "SixToFour" => "ipv6",
+        // IEEE 802.11 management body: tshark dissects it as the DOTTED
+        // `wlan.mgt` layer (the name-table slot `wlan_mgt` is the
+        // registry dissector name, and the PDML layer lookup is
+        // exact-match — see pdml_name_alias, which already maps the scan
+        // side). The claim extracts the real layer directly.
+        "IEEE802_11_Beacon" => "wlan.mgt",
         _ => slot,
     }
 }
