@@ -42,7 +42,7 @@ recursive) extracts a def from tshark's own dissection of the protocol's
 template — agreement by construction where the claim *verifies* (round-trip
 must not regress; each claim gated per the 5.17/5.21 rules: version bytes,
 content bytes, layer name; `template_claim_slot` overrides for layers that
-dissect under a foreign name). 44 flat + 5 tree claims exist; the 5.17 pass
+dissect under a foreign name). 45 flat + 13 tree claims exist; the 5.17 pass
 rejected 21+ with cause.
 
 Batch 1 (bucket A, worst-first): H225, SIP, IPFIX, PGM, TIPC, BACnet,
@@ -52,6 +52,19 @@ extraction carries the layer's fields. Expect rejects: ASN.1/PER
 size-0-wrapper families (the 5.17 "extraction hardening" list), version
 byte mismatches, templates that dissect under a different layer than the
 canonical name.
+
+Batch 2 added the dotted-slot subtree rule for monolithic dissectors:
+tshark dissects the whole IB frame as ONE `infiniband` layer (lrh/bth/
+deth/aeth fields nested) while the name-table slots are dotted
+(`infiniband.aeth`) — a dotted slot that finds no layer of its own now
+extracts the base layer's tree and keeps the named subtree (boundary =
+the base field named exactly the slot, so RETH-nested-inside-AtomicETH
+spans correctly; fields stay frame-absolute so `to_protocol_def` rebases
+once). Claims resolve through the route key (`IB_BTH` ↔ `IB BTH`) and
+route dispatch accepts dotted names whose leaf is the route field
+(`infiniband.bth.opcode` for `opcode`). SixToFour rides the GTP-C slot
+-override rule (RFC 3056's payload IS the IPv6 packet — the template
+dissects `ipv6`, no `6to4` layer exists).
 
 ### Phase 2 — Vendored references (step 3)
 
@@ -119,10 +132,10 @@ phase it waits on.
 | Protocol | P1 fields | Spec (source) | Phase |
 |---|---|---|---|
 | IEEE802_11_Data | 63 | IEEE 802.11-2020 (restricted → curated) | 3 |
-| SixToFour | 49 | RFC 3056 | 3 (no target layer) |
+| SixToFour | 49 | RFC 3056 | ✓ claimed (batch 2: `ipv6` slot override, full) |
 | H225 | 32 | ITU-T H.225.0 (restricted → curated) | ✓ claimed (tree; partial 6/28) |
 | SIP | 31 | RFC 3261 | ✓ claimed (tree, 29 agree, full) |
-| IB AETH/DETH/RETH/ImmDt/RDETH/BTH/… ×10 | 24–28 each (87) | IBTA Vol.1 (restricted → curated) | 3 (one summary) |
+| IB AETH/DETH/RETH/ImmDt/RDETH/BTH/… ×10 | 24–28 each (87) | IBTA Vol.1 (restricted → curated) | ✓ claimed (batch 2: dotted-slot subtrees, 10/10 full; MAD stays P1-missing) |
 | IPFIX | 28 | RFC 7011 | ✓ claimed (tree, full) |
 | TIPC | 22 | tipc.io (curated) | ✓ claimed (tree, full) |
 | PGM | 20 | RFC 3208 | ✓ claimed (tree, full) |
@@ -170,3 +183,5 @@ M2PA 5, M3UA 5, NGAP 2, gRPC 2, H245 1, IB AtomicETH/BTH/RETH 1 each.
 | 2026-12-26 | — | Plan written; taxonomy measured from the shipped artifact (277 compared, 922/1912 = 48.2%). |
 | 2026-12-26 | 2 | **Batch 1 tree claims + claim-first ranking.** 17 protocols claimed (H225, SIP, IPFIX, PGM, TIPC, BACnet, GTP-C slot `gtpv2`, GTP-U, VXLAN, Syslog, IRC, HTTP, RTCP, LISP_Control, MPLS-OAM, RADIUS_ACCT, RADIUS_COA); GRE_WCCPv2/SixToFour rejected (no target layer). Two ranking bugs fixed: the template-claim path ran *after* the generic combo-capture path (claims never fired for layers present in the shared capture), and claim defs lost the field-count ranking to scapy/kernel defs even when tshark's own dissection agreed by construction — claims are curated decisions and now outrank both, non-empty claims only (`generation_source = "tshark-template-claim"`). This also unblocked pre-existing claims (Cassandra, ZeroMQ, VRRP_IPv6, EtherType_TSN, RTMP, MongoDB, IEC-MMS). Retired 5 claims with cause, all measured against their own oracle: DoH/gNMI/gNOI (wrong-offset parses — the http2/grpc framing the oracle walked is opaque to the native walk), IEC-SV (per-protocol agreement 100%→50%), HTTP (variable-length text fields freeze template-time sizes; round-trip emits `_pad0` and validate FAILS). A claim must hold crosscheck AND validate. Shipped artifact: agree 922→1100, gaps 937→692, mismatch 53→53, **48.2%→59.6%**; roundtrip battery 562/565 byte-exact, fail 0, no regressions; `proto-audit-validate-all` EXIT 0; cargo test 661/0/2. BACnet's claim extracted but 8 gaps remain (Phase 3); IEC-SV read 0 this run via the known P1 wobble (no claim in the tree — code path unchanged). |
 | 2026-12-26 | 2 (data) | Batch-1 per-protocol conversion (artifact): full conversions — SIP 29, IPFIX 22, PGM 13, TIPC 9, RADIUS_ACCT 12, RTCP 10, VRRP_IPv6 8, RADIUS_COA 8, Syslog 8, IRC 8, Cassandra 9, ZeroMQ 6, GTP-C 5, GTP-U 4, VXLAN 4, LISP_Control 4, EtherType_TSN 3, RTMP 2, MongoDB 5/9; partial — H225 6/28 (22 gaps left), MPLS-OAM 5/10 (5 left). Remaining top gaps: IEEE802_11_Data 63, SixToFour 49, H225 22, IB family (AETH 22, RETH 18, BTH 13, DETH 10 — one curated summary, 87 total), DoH 21, IEEE802_11_Beacon 19, SMB 19, GRE_WCCPv2 16, S1AP 15, OSPF 14. |
+| 2026-12-27 | 3 (start) | **Batch 2: IB family + SixToFour + join honesty.** Nine IB subtree claims (AETH, AtomicETH, BTH, DETH, ImmDt, RDETH, RETH — IB LRH/GRH were already clean) via the new dotted-slot subtree rule; the walk's route spellings (`IB_BTH`) resolve to the canonical claim lists through the route key, and route dispatch accepts dotted field names whose leaf is the route field (`infiniband.bth.opcode` for `opcode` — without it the walk stopped at BTH and never claimed the child headers). SixToFour claimed with the `ipv6` slot override (batch 1 had rejected it "no target layer" — RFC 3056's payload IS the IPv6 packet). `compare_fields` now joins on record-absolute offsets (paired layers can start at different bytes — monolithic `infiniband`@18 vs per-header `IB BTH`@26) with a new sibling-coverage class: a p1-only field joining a SIBLING P2 layer's field with equal bits is explained (no agree credit, excluded from the gate) — this alone resolved all 53 byte-mismatches as coordinate artifacts, and IB AETH/DETH/RETH/ImmDt/RDETH/BTH/AtomicETH + SixToFour went to 100% coverage (0 gaps). SMB's claim was retired with measured cause: the def is fine (validate PASS 15/15) but the walk claims SMB at the TCP payload while the wire carries a 4-byte NBSS session header first (tshark: nbss@54 + smb@58) — needs an NBSS protocol hop (entry + routes + def + template), deferred to the next batch. Wobble data point: the gold-scan's P2 def selection also flips run-to-run (IB GRH 8↔6 fields in one run of five) — same ±10-agree class as before. Shipped artifact: agree 1100→1131, gaps 692→501, mismatch 53→**0**, **59.6%→69.3%**, fully-explained protocols 168→186 of 278; gates on the final tree: c-check PASS, pcap-roundtrip ratchet PASS (562/565), validate-all EXIT 0, cargo test 662/0/2. |
+| 2026-12-27 | 3 (data) | Batch-2 remaining top gaps (artifact): IEEE802_11_Data 38 (walk can't claim — DLT 105 root), SMB 26 (NBSS hop, next batch), FC_ELS_FLOGI 23, H225 22, DoH 21 (http2/grpc framing walk, not a def), IEEE802_11_Beacon 19, OSPF 14, PCEP 13, SOME_IP 12, DHCP 11. |
