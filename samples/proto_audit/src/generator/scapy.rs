@@ -331,14 +331,50 @@ pub fn generate_scapy(proto: &ProtocolDef) -> String {
     // chains into the generated class; §3.1 namespace policy keeps any
     // native scapy binding on the same value in charge (payload_guess is
     // first-match-wins and scapy's own bindings register first).
+    //
+    // Intermediate native legs: when the chain passes through a native
+    // class that scapy itself ships unbound (NATIVE_CHAIN_BINDINGS — RTP
+    // has no UDP binding), the module also wires that leg, or the
+    // dissect-back stops before the leaf's own binding can fire.
     if let Some((parent_class, field, value, parent_import)) = stack_route_binding(&proto.name) {
         if proto.dispatch_table.is_empty() {
             out.push_str("\n\n");
         }
-        // The parent class must resolve in this module's namespace — the
-        // star imports cover scapy.layers.inet/inet6 only; PPP and friends
-        // live elsewhere (NameError at load otherwise)
-        out.push_str(&format!("{}\n", parent_import));
+        let mut imports = vec![parent_import.clone()];
+        let mut legs = Vec::new();
+        // The chain from the leaf upward: any leg whose child is a
+        // NATIVE_CHAIN_BINDINGS native gets wired here too
+        let mut cur = proto.name.to_string();
+        while let Some((_, parent, _, _)) = crate::generator::stack_route_for(&cur) {
+            if let Some((child_class, _)) = native_parent_class(&cur) {
+                if let Some((_, pclass, pfield, pvalue, pimport)) = NATIVE_CHAIN_BINDINGS
+                    .iter()
+                    .find(|(child, _, _, _, _)| *child == cur)
+                {
+                    imports.push(pimport.to_string());
+                    legs.push((
+                        pclass.to_string(),
+                        child_class.to_string(),
+                        pfield.to_string(),
+                        *pvalue,
+                    ));
+                }
+            }
+            cur = parent.to_string();
+        }
+        // Dedup imports/legs across the chain (each RTP-payload leaf sees
+        // the same UDP→RTP leg once; the package imports many modules)
+        imports.sort();
+        imports.dedup();
+        for imp in &imports {
+            out.push_str(&format!("{}\n", imp));
+        }
+        for (pclass, cclass, pfield, pvalue) in legs {
+            out.push_str(&format!(
+                "bind_layers({}, {}, {}={})\n",
+                pclass, cclass, pfield, pvalue
+            ));
+        }
         out.push_str(&format!(
             "bind_layers({}, {}, {}={})\n",
             parent_class, class_name, field, value
@@ -379,6 +415,22 @@ const SCAPY_NATIVE_PARENTS: &[(&str, &str, &str)] = &[
     ("SNAP", "SNAP", "scapy.layers.l2"),
     ("IGMP", "IGMP", "scapy.contrib.igmp"),
     ("L2TP", "L2TP", "scapy.layers.l2tp"),
+    ("RTP", "RTP", "scapy.layers.rtp"),
+];
+
+/// Native-parent legs that generated modules must wire themselves:
+/// scapy ships the child class WITHOUT a binding on the parent's dispatch
+/// field, so a leaf chained through the parent needs the intermediate leg
+/// registered from its own module or the dissect-back stops at Raw.
+/// RTP is the case in point — scapy's rtp layer registers no UDP binding
+/// at all (RTP is a compose-it-yourself layer there), so every RTP-payload
+/// leaf module emits `bind_layers(UDP, RTP, dport=5004)` beside its own
+/// `bind_layers(RTP, leaf, payload_type=…)`. Idempotent across the
+/// package's modules (scapy dedups payload_guess matches at dissect
+/// time; repeated registrations only add duplicate entries).
+const NATIVE_CHAIN_BINDINGS: &[(&str, &str, &str, u64, &str)] = &[
+    // (child canonical, parent class, parent scapy field, value, import)
+    ("RTP", "UDP", "dport", 5004, "from scapy.layers.inet import UDP"),
 ];
 
 /// STACK_ROUTES dispatch-field names (IR dialect) → the parent's scapy
@@ -395,6 +447,7 @@ const ROUTE_FIELD_TO_SCAPY: &[(&str, &str)] = &[
     ("sport", "sport"),
     ("dsap", "dsap"),
     ("ssap", "ssap"),
+    ("payload_type", "payload_type"),  // scapy RTP
 ];
 
 fn native_parent_class(parent: &str) -> Option<(&'static str, &'static str)> {

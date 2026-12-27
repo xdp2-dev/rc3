@@ -761,9 +761,12 @@ pub(super) const STACK_ROUTES: &[(&str, &str, &str, u64)] = &[
     ("NETCONF", "TCP", "dst_port", 830),
     ("gNMI", "TCP", "dst_port", 9339),
     ("gNOI", "TCP", "dst_port", 9340),
-    ("RTP_MPEG", "UDP", "dst_port", 5004),
-    ("RTP_H264", "UDP", "dst_port", 5004),
-    ("RTP_H265", "UDP", "dst_port", 5004),
+    ("RTP_MPEG", "RTP", "payload_type", 33),
+    // H.264 claims the conventional dynamic PT 96 (RFC 6184); H.265 rides
+    // PT 97 — a shared 96 would dispatch both templates to whichever
+    // route resolves first (the walk's dispatch keys on parent+field+value)
+    ("RTP_H264", "RTP", "payload_type", 96),
+    ("RTP_H265", "RTP", "payload_type", 97),
     ("RTP_OPUS", "UDP", "dst_port", 5004),
     ("RTCP_SR", "UDP", "dst_port", 5005),
     ("RTCP_RR", "UDP", "dst_port", 5005),

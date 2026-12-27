@@ -842,7 +842,11 @@ fn dispatch_child(
 }
 
 /// Does any def of `child` fit `avail` bytes? (Ranked candidates; a
-/// 0-field or oversized def cannot describe the payload.)
+/// 0-field or oversized def cannot describe the payload.) Note the
+/// name-mapping fallback anchors with its own declared minimum (RTP's is
+/// 12 bytes — the scapy def's 14-byte claim starves a 6-byte h264
+/// payload and the walk retries the shorter def), while a 1-byte
+/// fallback lets a variable target ride its UDP route (RTP_OPUS).
 fn child_fits(ctx: &P2Context, child: &str, avail: usize) -> bool {
     ctx.def_candidates(child)
         .iter()

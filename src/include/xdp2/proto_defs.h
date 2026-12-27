@@ -65,6 +65,7 @@
 #include "xdp2/proto_defs/transport/proto_udp.h"
 #include "xdp2/proto_defs/transport/proto_ports.h"
 #include "xdp2/proto_defs/transport/proto_tipc.h"
+#include "xdp2/proto_defs/transport/proto_rtp.h"
 #include "xdp2/proto_defs/transport/proto_l2tp.h"
 #include "xdp2/proto_defs/transport/proto_l2tp_v0.h"
 #include "xdp2/proto_defs/transport/proto_dccp.h"

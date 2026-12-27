@@ -241,6 +241,9 @@ from .rstp import RSTP
 from .rtcp_rr import RTCP_RR
 from .rtcp_sr import RTCP_SR
 from .rtmp import RTMP
+from .rtp_h264 import RTP_H264
+from .rtp_h265 import RTP_H265
+from .rtp_mpeg import RTP_MPEG
 from .rtp_opus import RTP_OPUS
 from .rtsp import RTSP
 from .s1ap import S1AP
@@ -589,6 +592,9 @@ __all__ = [
     "RTCP_RR",
     "RTCP_SR",
     "RTMP",
+    "RTP_H264",
+    "RTP_H265",
+    "RTP_MPEG",
     "RTP_OPUS",
     "RTSP",
     "S1AP",

@@ -114,8 +114,29 @@ pub(crate) fn cmd_validate(
             extractors::tshark::pdml_name_alias(&effective_proto)
                 .and_then(|alias| extractors::tshark::extract_protocol_from_pdml(&packets, alias))
         });
-    let tshark_def = match tshark_proto {
-        Some(pdml) => extractors::tshark::to_protocol_def(&pdml),
+    // Bits-claim protocols (TEMPLATE_IR_BITS_CLAIMS): the IR def places
+    // leaf fields by their showname bit diagrams (h264's 1-bit SPS
+    // fields); the flat extractor collapses sub-byte fields to byte
+    // spans, so every field would land as a covered split instead of an
+    // exact slot match. Re-extract with the same tree-bits path the
+    // claim def was built from (falls through to the flat chain when the
+    // bits extraction finds no layer).
+    let tshark_def = (|| -> Option<ir::ProtocolDef> {
+        if !crate::commands::TEMPLATE_IR_BITS_CLAIMS.contains(&effective_proto.as_str()) {
+            return None;
+        }
+        let slot =
+            name_mapping::find_by_canonical(&effective_proto).and_then(|n| n.tshark)?;
+        let tree = extractors::tshark::parse_pdml_tree(&xml).ok()?;
+        let pdml =
+            extractors::tshark::extract_protocol_from_pdml_tree_bits(&tree, slot)?;
+        Some(extractors::tshark::to_protocol_def_bits(&pdml))
+    })()
+    .or_else(|| {
+        tshark_proto.map(|pdml| extractors::tshark::to_protocol_def(&pdml))
+    });
+    let tshark_def = match tshark_def {
+        Some(def) => def,
         None => {
             let msg = format!(
                 "tshark did not produce a dissection for '{}'. The PCAP was generated \

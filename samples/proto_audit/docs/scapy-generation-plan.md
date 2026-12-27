@@ -535,6 +535,61 @@ are the Lua/ASN.1 extractors, the RTP decode-as repair follow-up
 (RTP_H264/H265/MPEG — the claim layers sit 12 bytes deeper than the
 route dispatch, the walk would mis-align), or hand-written layers.
 
+**Status (RTP codec trio):** the sixth leg — the decode-as follow-up
+the fifth leg named, landed as the first `TEMPLATE_IR_BITS_CLAIMS`
+increment. The trio's claims need a *second* decode-as leg
+(`rtp.pt==96,h264`) because the claim layer sits 12 bytes deeper than
+the UDP:5004 route dispatch, and the walk needs a byte-true RTP parent
+def to chain it: scapy's own `RTP` carries a bogus 14th/15th `sync`
+byte (real headers are 12, RFC 3550 §5.1) that would start the child
+2 bytes into the payload. Two mechanisms landed:
+
+- `src/include/xdp2/proto_defs/transport/proto_rtp.h` — a 12-byte
+  `struct rtp_header` + `xdp2_parse_rtp` node, so the `xdp2_headers`
+  source now provides RTP (9 fields; `payload_type` at bit 9 dispatches
+  the codec layer). The walk's starve-retry (child-room) keeps scapy's
+  14-byte def from consuming the child's first 2 bytes.
+- Tree-bits extraction (`extract_protocol_from_pdml_tree_bits` +
+  `to_protocol_def_bits`) — leaf fields placed by their showname
+  bit-position diagrams. The flat extractor collapses sub-byte fields
+  onto one byte offset (an h264 SPS is 1-bit fields; only one would
+  survive the dedup), so the bits path is the only way these
+  bitfield-heavy dissectors claim a def at all. The def's declared size
+  is the leaf fields' span, not the layer's (mp2t's 8 bitfields cover 4
+  of the TS packet's 188 bytes) — the build gate compares
+  `bytes(leaf_cls())` against the serializer's packing byte-for-byte.
+
+Template slots and routes: H.264 claims the conventional dynamic PT 96
+(RFC 6184); H.265 rides PT 97 — a shared 96 would dispatch both
+templates to whichever route resolves first (dispatch keys on
+parent+field+value); MPEG-2 claims PT 33 (RFC 2250 §3.3 — tshark's
+`mpeg1` is PT 32 MPV, unregistered on the `rtp.pt` table, so MPEG
+claims the `mp2t` shape). The stack routes re-parent the trio onto
+`("RTP", "payload_type", 33/96/97)` and the generator emits the
+intermediate leg (`bind_layers(UDP, RTP, dport=5004)` from
+`scapy.layers.rtp` — scapy itself carries no UDP→RTP binding). The
+three templates were re-authored (h264 baseline SPS NAL
+`67 42 00 0A F9 72`, h265 AUD NAL `46 01 F8`, mpeg 188-byte TS packet
+with ES PID 0x100), and validate's round-trip re-extraction uses the
+same tree-bits path for bits claims (the flat re-extraction would
+collapse the 1-bit fields to byte spans and every field would land as
+a covered split instead of an exact match).
+
+This lands package 323 → **326 of 339** (no-IR 16 → **13**),
+cross-gen 528 → **531**, build 497 → **500** (0 first-diff), stack
+197 → **200** (the trio chains UDP:5004 → RTP PT → leaf; e.g.
+`RTP(payload_type=97)/RTP_H265` dissects back), validate **Gold
+26/26 + 4/4 + 8/8** (the flat-def era reported 2/30 with 28 covered
+splits). Round-trip 562/565 held — the trio were already byte_exact
+via name-mapping fallback anchors on the old UDP:5004 routes; the
+walks now chain five layers through RTP (the claim defs themselves ride
+below the 0-field fallback in the walk's candidate sort — template
+claims serve validate/modules, walks anchor by name, the same split
+as the fifth leg's EAP_AKA/EAP_SIM). The remaining 13 are slot-less
+in every source the repo owns — they exist only as Wireshark C
+dissectors, so their paths are the Lua/ASN.1 extractors or hand-
+written layers.
+
 ## 5. Milestones
 
 | Milestone | Metric |
@@ -542,9 +597,9 @@ route dispatch, the walk would mis-align), or hand-written layers.
 | M1 (Phase 0) | ✅ Bucket table for all 390 failures; ratchet gate in CI (`proto-audit-scapy-crossgen`) |
 | M2 (Phase 1) | ✅ Class-level cross-gen ≥ 90% curated pass (418/419 testable = 99.8%) |
 | M3 (Phase 2) | ✅ Synthesized stacks chain through generated classes (115/567 chained, 0 raw; `proto-audit-scapy-stack` gate) — 114 after the OCSP route correction (Phase 5: OCSP rides HTTP, not TCP:80) |
-| M4 (Phase 3) | ✅ Byte-exact build ratchet (`proto-audit-scapy-build` gate) — 410 → **497** with the Phase 5 corpus-IR + template-IR claims (incl. the template-repair leg) + the DPDK last-resort source; 0 first-diff |
-| M5 (Phase 4) | ✅ Importable `scapy/proto_audit/` package (**317 modules**: 312 generated + 5 hand-written; drift + smoke gate); kits verified — eCPRI [#5365](https://github.com/secdev/scapy/pull/5365), sFlow [#5366](https://github.com/secdev/scapy/pull/5366), TWAMP [#5378](https://github.com/secdev/scapy/pull/5378), NVMe/TCP [#5380](https://github.com/secdev/scapy/pull/5380) (submitted; the in-repo home is the package) |
-| M6 (Phase 5) | ⏳ Under way: hand-written layers absorbed (4 kits + GUE) with the `proto-audit-scapy-handwritten` gate; corpus-PDML IR claims + template-IR claims (flat + tree) + the template-repair leg + embedded defs + the DPDK last-resort source land the no-IR drop (121 → 86 → 71 → 20 → **16**); stack 114 → **197**, cross-gen 418 → **528**, build 410 → **497** |
+| M4 (Phase 3) | ✅ Byte-exact build ratchet (`proto-audit-scapy-build` gate) — 410 → **500** with the Phase 5 corpus-IR + template-IR claims (incl. the template-repair leg and the RTP codec trio) + the DPDK last-resort source; 0 first-diff |
+| M5 (Phase 4) | ✅ Importable `scapy/proto_audit/` package (**320 modules**: 315 generated + 5 hand-written; drift + smoke gate); kits verified — eCPRI [#5365](https://github.com/secdev/scapy/pull/5365), sFlow [#5366](https://github.com/secdev/scapy/pull/5366), TWAMP [#5378](https://github.com/secdev/scapy/pull/5378), NVMe/TCP [#5380](https://github.com/secdev/scapy/pull/5380) (submitted; the in-repo home is the package) |
+| M6 (Phase 5) | ⏳ Under way: hand-written layers absorbed (4 kits + GUE) with the `proto-audit-scapy-handwritten` gate; corpus-PDML IR claims + template-IR claims (flat + tree + bits) + the template-repair leg + embedded defs + the DPDK last-resort source land the no-IR drop (121 → 86 → 71 → 20 → 16 → **13**); stack 114 → **200**, cross-gen 418 → **531**, build 410 → **500** |
 
 ## 6. Non-goals
 
