@@ -107,16 +107,31 @@ const CORPUS_IR_CLAIMS: &[(&str, &str)] = &[
 /// but `flatten_fields` keeps only the direct field level, and their
 /// direct fields are all size-0 metadata, so the extraction yields
 /// nothing): extraction hardening, not a claim problem.
+/// Retired claims (ir-def-quality batch, measured against their own
+/// oracle with claim-first ranking active — a claim def that disagrees
+/// with tshark on the bytes of its own template is worse than a gap):
+/// DoH/gNMI/gNOI (the P2 walk claims the dns/gNMI/gNOI layer at the
+/// wrong offset — the http2/grpc framing the oracle walked is opaque
+/// to the native walk, so every field parses wrong bytes: dns.id
+/// p1=1234 p2=4854, 9 byte mismatches) and IEC-SV (the claim def
+/// agrees on 2 fields where the previous def agreed on 3 with zero
+/// gaps — per-protocol agreement fell 100% -> 50%). HTTP (tree) is
+/// likewise retired: its fields are variable-length text
+/// (http.request.method/uri/host…) whose template-time sizes become
+/// FIXED offsets in the def — the round-trip regenerates pads
+/// (`_pad0` spanning the layer) and validate FAILS, so the claim
+/// regresses the very gate it must protect. A claim must hold
+/// crosscheck AND validate; these four did not.
 const TEMPLATE_IR_CLAIMS: &[&str] = &[
     "AMT", "ASTERIX", "AYIYA", "BMP", "BSSGP", "Babel", "CFLOW", "CMP",
-    "COPS", "Cassandra", "Collectd", "Diameter_S6a", "DoH",
+    "COPS", "Cassandra", "Collectd", "Diameter_S6a",
     "EAP_AKA", "EAP_SIM", "EtherNet_IP", "EtherType_TSN", "FINGER",
     "GTP_U_V1", "GTPv2-C", "IEC-MMS",
-    "IEC-SV", "Kafka", "Matter", "Memcache", "MongoDB",
+    "Kafka", "Matter", "Memcache", "MongoDB",
     "OAM_LBM", "OAM_LTM", "PCEP", "RPKI_RTR", "RTCP_RR", "RTCP_SR",
     "R_GOOSE", "Redis", "SNMPv3", "SUA", "TIME",
     "TP-Link-SmartHome", "VRRP_IPv6", "WHOIS", "XMPP", "ZeroMQ",
-    "Zigbee_ZCL", "Zigbee_ZDP", "gNMI", "gNOI", "gRPC",
+    "Zigbee_ZCL", "Zigbee_ZDP", "gRPC",
 ];
 
 // The leg-5 template-repair claims (5.21) — each rejected in the 5.17
@@ -156,8 +171,29 @@ const TEMPLATE_IR_CLAIMS: &[&str] = &[
 /// recursive. Elasticsearch stays rejected: its only field is the
 /// payload blob (`elasticsearch.data`), correctly blocklisted — no
 /// header layout to claim.
+///
+/// The ir-def-quality batch 1 (plan Phase 1): the crosscheck's 68
+/// all-gap protocols hold 80% of the acceptance gap, and 16 of them
+/// dissect their own templates with tree-nested fields (measured:
+/// H225 36, SIP 31, IPFIX 28, TIPC 22, PGM 20, LISP_Control 14,
+/// MPLS-OAM 14, BACnet 13, RTCP 12, RADIUS_ACCT 12, GTP-U 10, Syslog 10,
+/// IRC 9, VXLAN 9, RADIUS_COA 8, HTTP 7) — each is a claim-by-
+/// construction candidate (the def IS tshark's own dissection of the
+/// template bytes). GTP-C rides the same rule with a slot override
+/// (the GTPv2-C control-plane template dissects under `gtpv2`, not the
+/// name-table's generic `gtp`). GRE_WCCPv2 and SixToFour stay rejected:
+/// their templates dissect no target layer at all (GRE payload is
+/// plain IP; the 6to4 encapsulation shows only as inner `ipv6`) —
+/// hand-def cases, not claim cases.
 
-const TEMPLATE_IR_TREE_CLAIMS: &[&str] = &["S1AP", "NGAP", "H245", "T38", "RTMP"];
+const TEMPLATE_IR_TREE_CLAIMS: &[&str] = &[
+    "S1AP", "NGAP", "H245", "T38", "RTMP",
+    // ir-def-quality batch 1
+    "H225", "SIP", "IPFIX", "PGM", "TIPC", "BACnet", "GTP-C", "GTP-U",
+    "VXLAN", "Syslog", "IRC", "RTCP", "LISP_Control", "MPLS-OAM",
+    "RADIUS_ACCT", "RADIUS_COA",
+    // HTTP stayed rejected — see the retired-claims note above.
+];
 
 /// Find the protocol's own template capture — the round-trip plan's
 /// `load_pcap_template` directory resolution minus the parse (tshark
@@ -212,6 +248,7 @@ fn try_template_ir(
     };
     let mut def = extractors::tshark::to_protocol_def(&pdml);
     def.name = proto.to_string();
+    def.generation_source = Some("tshark-template-claim".to_string());
     Some(def)
 }
 
@@ -225,6 +262,11 @@ fn try_template_ir(
 fn template_claim_slot<'a>(proto: &str, slot: &'a str) -> &'a str {
     match proto {
         "EAP_AKA" | "EAP_SIM" => "eap",
+        // GTP-C is GTPv2-C on the wire: the control-plane template
+        // dissects under `gtpv2`, while the name-table slot `gtp` names
+        // the GTPv1 dissector (which would claim GTP-U's shape — and a
+        // v1-only echo would never adopt a v2 PDU).
+        "GTP-C" => "gtpv2",
         _ => slot,
     }
 }
@@ -393,6 +435,26 @@ pub(crate) fn try_extract(
                 def.name = proto.to_string();
                 return Some(def);
             }
+            // Phase 5 template path: dissect the protocol's own
+            // round-trip template capture (allowlisted —
+            // TEMPLATE_IR_CLAIMS / TEMPLATE_IR_TREE_CLAIMS; each claim's
+            // dissection was reviewed). Runs BEFORE the single-capture
+            // path: a claim is a curated decision that this protocol's
+            // def comes from its own template — the generic combo-capture
+            // path must not eat it when the layer happens to appear in
+            // the shared capture too (VXLAN is in combo.pcap, so the
+            // ir-def-quality batch would otherwise never fire).
+            if TEMPLATE_IR_CLAIMS.contains(&proto)
+                || TEMPLATE_IR_TREE_CLAIMS.contains(&proto)
+            {
+                if let Some(slot) = names.as_ref().and_then(|n| n.tshark) {
+                    if let Some(def) =
+                        try_template_ir(proto, template_claim_slot(proto, slot), paths)
+                    {
+                        return Some(def);
+                    }
+                }
+            }
             // single-capture path (audit --pcap): only when a pcap is
             // given does the live dissection run — every failure inside
             // falls through to the corpus claim below instead of
@@ -412,21 +474,6 @@ pub(crate) fn try_extract(
                 Some(def)
             }) {
                 return Some(def);
-            }
-            // Phase 5 template path: dissect the protocol's own
-            // round-trip template capture (allowlisted —
-            // TEMPLATE_IR_CLAIMS / TEMPLATE_IR_TREE_CLAIMS; each claim's
-            // dissection was reviewed).
-            if TEMPLATE_IR_CLAIMS.contains(&proto)
-                || TEMPLATE_IR_TREE_CLAIMS.contains(&proto)
-            {
-                if let Some(slot) = names.as_ref().and_then(|n| n.tshark) {
-                    if let Some(def) =
-                        try_template_ir(proto, template_claim_slot(proto, slot), paths)
-                    {
-                        return Some(def);
-                    }
-                }
             }
             // Phase 5 corpus fallback (scapy-generation-plan.md §4): curated
             // protocols whose extractors all came up empty adopt the layout
@@ -786,7 +833,17 @@ pub(crate) fn build_rich_ir(proto: &str, paths: &SourcePaths) -> Result<ir::Prot
 
     for source in &source_priority {
         if let Some(def) = try_extract(source, proto, paths) {
-            if best.as_ref().map_or(true, |b| def.fields.len() > b.fields.len()) {
+            // A non-empty template-IR claim outranks the field-count
+            // competition: it is a curated, reviewed decision (see
+            // build_rich_ir_candidates for the VXLAN case).
+            let is_claim = def.generation_source.as_deref()
+                == Some("tshark-template-claim")
+                && !def.fields.is_empty();
+            if is_claim
+                || best
+                    .as_ref()
+                    .map_or(true, |b| def.fields.len() > b.fields.len())
+            {
                 best = Some(def);
             }
         }
@@ -945,10 +1002,26 @@ pub(crate) fn build_rich_ir_candidates(proto: &str, paths: &SourcePaths) -> Vec<
         cands.push((source_priority.len() + 2, def));
     }
     cands.sort_by(|a, b| {
-        // Demote foreign-tree hybrids below own-named defs (the predicate is
-        // shared with the overlay check — see all_fields_foreign).
-        crate::commands::all_fields_foreign(&a.1)
-            .cmp(&crate::commands::all_fields_foreign(&b.1))
+        // A non-empty template-IR claim outranks everything: the claim is
+        // a curated, reviewed decision that this protocol's def comes
+        // from tshark's own dissection of its template — it agrees with
+        // the oracle by construction and must not be outvoted by field
+        // count (VXLAN's claim keeps 4 byte-aligned fields after the
+        // same-(offset,size) dedup drops sibling bit-flags, and loses to
+        // scapy's 8 — though tshark's own 9-field view joins 4 + 5
+        // re-views). Then demote foreign-tree hybrids below own-named
+        // defs (the predicate is shared with the overlay check — see
+        // all_fields_foreign).
+        let claim = |d: &ir::ProtocolDef| {
+            d.generation_source.as_deref() == Some("tshark-template-claim")
+                && !d.fields.is_empty()
+        };
+        claim(&b.1)
+            .cmp(&claim(&a.1))
+            .then_with(|| {
+                crate::commands::all_fields_foreign(&a.1)
+                    .cmp(&crate::commands::all_fields_foreign(&b.1))
+            })
             .then_with(|| b.1.fields.len().cmp(&a.1.fields.len()))
             .then_with(|| a.0.cmp(&b.0))
     });
