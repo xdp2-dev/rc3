@@ -873,6 +873,28 @@ pub fn extract_protocol_from_pdml_tree(
     packets: &[Vec<PdmlProtoNode>],
     dissector_name: &str,
 ) -> Option<PdmlProtocol> {
+    /// Does any recorded descendant overlap `f`'s span? (Both sides in
+    /// PDML bytes.) A named wrapper with a real span that overlaps its
+    /// children double-counts those bits — the children carry the
+    /// layout (RADIUS's `radius.avp` beside radius.avp.type/.length/.value;
+    /// H225's H323_UserInformation; SIP's Request-Line), so the wrapper
+    /// stays out of the def. Size-0 wrappers (S1AP's protocolIEs) never
+    /// overlap and are kept; hidden/expert descendants recurse to their
+    /// own children the same way `collect_tree_fields` does.
+    fn overlaps_descendant(f: &PdmlFieldNode) -> bool {
+        fn any_overlap(nodes: &[PdmlFieldNode], pos: u32, size: u32) -> bool {
+            nodes.iter().any(|c| {
+                (!c.name.is_empty()
+                    && c.name != "_ws.expert"
+                    && !c.hide
+                    && c.size > 0
+                    && c.pos < pos + size
+                    && pos < c.pos + c.size)
+                    || any_overlap(&c.children, pos, size)
+            })
+        }
+        f.size > 0 && any_overlap(&f.children, f.pos, f.size)
+    }
     fn collect_tree_fields(fields: &[PdmlFieldNode], out: &mut Vec<PdmlField>) {
         for f in fields {
             if f.name.is_empty() || f.name == "_ws.expert" {
@@ -880,6 +902,10 @@ pub fn extract_protocol_from_pdml_tree(
                 continue;
             }
             if !f.hide {
+                if overlaps_descendant(f) {
+                    collect_tree_fields(&f.children, out);
+                    continue;
+                }
                 out.push(PdmlField {
                     name: f.name.clone(),
                     show_name: f.show_name.clone(),
@@ -893,6 +919,29 @@ pub fn extract_protocol_from_pdml_tree(
             collect_tree_fields(&f.children, out);
         }
     }
+    /// Post-collection repair for the module round-trip's pass rule
+    /// (every mismatch must be a split COVERED by one roundtrip
+    /// field). A field strictly contained in another collected
+    /// field's span — the e212 re-encoded views mcc/mnc inside
+    /// s1ap.pLMNidentity — shifts the generated module's sequential
+    /// packing and straddles a module boundary, so the container
+    /// carries the bytes and the view drops. Runs after the wrapper
+    /// drop, so wrapper/child pairs (H225's nonStandardIdentifier
+    /// over nsiOID) never reach it: the wrapper is gone and the leaf
+    /// stays.
+    fn repair_tree_fields(fields: &mut Vec<PdmlField>) {
+        let spans: Vec<(u32, u32)> =
+            fields.iter().map(|f| (f.pos, f.pos + f.size)).collect();
+        let mut idx = 0;
+        fields.retain(|_| {
+            let i = idx;
+            idx += 1;
+            let (lo, hi) = spans[i];
+            spans.iter().enumerate().all(|(j, &(l, h))| {
+                j == i || !(h > 0 && l <= lo && hi <= h && (l, h) != (lo, hi))
+            })
+        });
+    }
     let mut best: Option<PdmlProtocol> = None;
     for packet in packets {
         for proto in packet {
@@ -901,6 +950,7 @@ pub fn extract_protocol_from_pdml_tree(
             }
             let mut fields = Vec::new();
             collect_tree_fields(&proto.fields, &mut fields);
+            repair_tree_fields(&mut fields);
             let cand = PdmlProtocol {
                 name: proto.name.clone(),
                 show_name: proto.show_name.clone(),

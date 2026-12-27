@@ -11,6 +11,7 @@ class ESP_NULL(Packet):
     fields_desc = [
         IntField("spi", 0),
         IntField("sequence", 0),
+        BitField("_tailpad0", 0, 1024),
     ]
     # Sanitized IR field names: esp.spi → spi, esp.sequence → sequence
 

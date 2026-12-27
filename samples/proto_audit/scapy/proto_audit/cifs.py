@@ -42,6 +42,7 @@ class CIFS(Packet):
         BitField("_pad0", 0, 48),
         ShortField("bcc", 0),
         BitField("trans_name", 0, 136),
+        BitField("_tailpad1", 0, 264),
     ]
     # Sanitized IR field names: smb.server_component → server_component, smb.cmd → cmd, smb.error_class → error_class, smb.reserved → reserved, smb.error_code → error_code, smb.flags → flags, smb.flags2 → flags2, smb.pid.high → high, smb.signature → signature, smb.reserved → reserved_2, smb.tid → tid, smb.pid → pid, smb.uid → uid, smb.mid → mid, smb.wct → wct, smb.tpc → tpc, smb.tdc → tdc, smb.mpc → mpc, smb.mdc → mdc, smb.msc → msc, smb.reserved → reserved_3, smb.transaction.flags → flags_2, smb.timeout → timeout, smb.reserved → reserved_4, smb.pc → pc, smb.po → po, smb.dc → dc, smb.data_offset → data_offset, smb.sc → sc, smb.reserved → reserved_5, smb.bcc → bcc, smb.trans_name → trans_name
 

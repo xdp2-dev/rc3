@@ -9,8 +9,19 @@ class IRC(Packet):
     name = "IRC"
     PROTOCOL_NAME = "IRC"
     fields_desc = [
-        BitField("command", 0, 0),
+        IntField("command", 0),
+        BitField("_pad0", 0, 8),
+        LongField("command_parameter", 0),
+        BitField("_pad1", 0, 16),
+        IntField("command_2", 0),
+        BitField("_pad2", 0, 8),
+        IntField("command_parameter_2", 0),
+        BitField("_pad3", 0, 8),
+        ByteField("command_parameter_3", 0),
+        BitField("_pad4", 0, 8),
+        ByteField("command_parameter_4", 0),
     ]
+    # Sanitized IR field names: irc.request.command → command, irc.request.command_parameter → command_parameter, irc.request.command → command_2, irc.request.command_parameter → command_parameter_2, irc.request.command_parameter → command_parameter_3, irc.request.command_parameter → command_parameter_4
 
 
 from scapy.layers.inet import TCP

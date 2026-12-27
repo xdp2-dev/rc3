@@ -27,5 +27,6 @@ class ISUP(Packet):
         ByteField("ni_indicator", 0),
         IntField("calling", 0),
         ByteField("mandatory_variable_parameter_pointer", 0),
+        BitField("_tailpad1", 0, 16),
     ]
     # Sanitized IR field names: isup.cic → cic, isup.message_type → message_type, isup.satellite_indicator → satellite_indicator, isup.forw_call_natnl_inatnl_call_indicator → forw_call_natnl_inatnl_call_indicator, isup.calling_partys_category → calling_partys_category, isup.transmission_medium_requirement → transmission_medium_requirement, isup.optional_parameter_part_pointer → optional_parameter_part_pointer, isup.parameter_length → parameter_length, isup.isdn_odd_even_indicator → isdn_odd_even_indicator, isup.inn_indicator → inn_indicator, isup.called → called, isup.parameter_type → parameter_type, isup.parameter_length → parameter_length_2, isup.isdn_odd_even_indicator → isdn_odd_even_indicator_2, isup.ni_indicator → ni_indicator, isup.calling → calling, isup.mandatory_variable_parameter_pointer → mandatory_variable_parameter_pointer

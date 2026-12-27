@@ -14,10 +14,9 @@ class BSSGP(Packet):
         ShortField("peak_bit_rate", 0),
         ByteField("peak_rate_gran", 0),
         ByteField("elem_id", 0),
-        ByteField("l_ext", 0),
         ShortField("len", 0),
     ]
-    # Sanitized IR field names: bssgp.pdu_type → pdu_type, gsm_a.rr.tlli → tlli, bssgp.peak_bit_rate → peak_bit_rate, bssgp.peak_rate_gran → peak_rate_gran, bssgp.elem_id → elem_id, gsm_a.l_ext → l_ext, gsm_a.len → len
+    # Sanitized IR field names: bssgp.pdu_type → pdu_type, gsm_a.rr.tlli → tlli, bssgp.peak_bit_rate → peak_bit_rate, bssgp.peak_rate_gran → peak_rate_gran, bssgp.elem_id → elem_id, gsm_a.len → len
 
 
 from scapy.layers.inet import UDP

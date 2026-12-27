@@ -331,7 +331,28 @@ fn try_template_ir(
     let mut def = if TEMPLATE_IR_BITS_CLAIMS.contains(&proto) {
         extractors::tshark::to_protocol_def_bits(&pdml)
     } else {
-        extractors::tshark::to_protocol_def(&pdml)
+        let mut d = extractors::tshark::to_protocol_def(&pdml);
+        // A tree claim dissects a real tree whose wrappers may leave
+        // the layer's tail bytes unextracted (H225's trailing PER pad
+        // byte, SIP's header text, IRC's request tail): to_protocol_def
+        // then declares the LAYER's size while the fields stop short,
+        // and the build gate — which compares the scapy class's
+        // bytes() against the serializer's packing of the same fields —
+        // reports a length mismatch on the unextracted tail. Declare
+        // the fields' byte-aligned extent instead; the walk preserves
+        // the tail bytes. Flat claims are authored so the extent equals
+        // the layer size (this is a no-op for them), and the 5.17
+        // wrapper-drop rule keeps the extent honest.
+        let extent = d
+            .fields
+            .iter()
+            .map(|f| f.offset_bits + f.size_bits)
+            .max()
+            .unwrap_or(0);
+        if extent > 0 && extent < d.min_header_bits {
+            d.min_header_bits = (extent + 7) & !7;
+        }
+        d
     };
     def.name = proto.to_string();
     def.generation_source = Some("tshark-template-claim".to_string());
