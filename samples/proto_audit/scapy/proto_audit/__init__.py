@@ -35,6 +35,8 @@ from .dcbx import DCBX
 from .diameter_s6a import Diameter_S6a
 from .discard import DISCARD
 from .doh import DoH
+from .eap_aka import EAP_AKA
+from .eap_sim import EAP_SIM
 from .echo import ECHO
 from .ecpri import eCPRI, ECPRI_IQ_Data, ECPRI_Bit_Seq, ECPRI_RT_Control,\
     ECPRI_Gen_Data_Transfer, ECPRI_One_Way_Delay_Measure
@@ -47,6 +49,7 @@ from .erspan_v3 import ERSPAN_V3
 from .esp_null import ESP_NULL
 from .est import EST
 from .ethernet_ip import EtherNet_IP
+from .ethertype_tsn import EtherType_TSN
 from .falcon_base_ack import FalconBaseACK
 from .falcon_base_hdr import FalconBaseHdr
 from .falcon_ext_ack import FalconExtACK
@@ -237,6 +240,7 @@ from .rpki_rtr import RPKI_RTR
 from .rstp import RSTP
 from .rtcp_rr import RTCP_RR
 from .rtcp_sr import RTCP_SR
+from .rtmp import RTMP
 from .rtp_opus import RTP_OPUS
 from .rtsp import RTSP
 from .s1ap import S1AP
@@ -362,6 +366,8 @@ __all__ = [
     "Diameter_S6a",
     "DISCARD",
     "DoH",
+    "EAP_AKA",
+    "EAP_SIM",
     "ECHO",
     "eCPRI",
     "ECPRI_IQ_Data",
@@ -378,6 +384,7 @@ __all__ = [
     "ESP_NULL",
     "EST",
     "EtherNet_IP",
+    "EtherType_TSN",
     "FalconBaseACK",
     "FalconBaseHdr",
     "FalconExtACK",
@@ -581,6 +588,7 @@ __all__ = [
     "RSTP",
     "RTCP_RR",
     "RTCP_SR",
+    "RTMP",
     "RTP_OPUS",
     "RTSP",
     "S1AP",
