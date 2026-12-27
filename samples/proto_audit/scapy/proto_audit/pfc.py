@@ -11,6 +11,7 @@ class PFC(Packet):
     fields_desc = [
         ShortField("opcode", 0),
         ShortField("pause_time", 0),
+        BitField("_tailpad0", 0, 336),
     ]
     # Sanitized IR field names: macc.opcode → opcode, macc.pause_time → pause_time
 

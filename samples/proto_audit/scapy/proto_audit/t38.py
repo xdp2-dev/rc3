@@ -11,9 +11,9 @@ class T38(Packet):
     fields_desc = [
         ShortField("seq_number", 0),
         BitField("_pad0", 0, 8),
-        ByteField("primary_ifp_packet_element", 0),
+        ByteField("t30_indicator", 0),
     ]
-    # Sanitized IR field names: t38.seq_number → seq_number, t38.primary_ifp_packet_element → primary_ifp_packet_element
+    # Sanitized IR field names: t38.seq_number → seq_number, t38.t30_indicator → t30_indicator
 
 
 from scapy.layers.inet import UDP

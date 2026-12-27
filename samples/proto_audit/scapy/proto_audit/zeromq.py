@@ -9,14 +9,13 @@ class ZeroMQ(Packet):
     name = "ZeroMQ"
     PROTOCOL_NAME = "ZeroMQ"
     fields_desc = [
-        BitField("flags", 0, 8),
         BitField("signature", 0, 80),
         ShortField("version", 0),
         BitField("mechanism", 0, 160),
         ByteField("as_server", 0),
         BitField("filler", 0, 248),
     ]
-    # Sanitized IR field names: zmtp.flags → flags, zmtp.signature → signature, zmtp.version → version, zmtp.mechanism → mechanism, zmtp.as-server → as_server, zmtp.filler → filler
+    # Sanitized IR field names: zmtp.signature → signature, zmtp.version → version, zmtp.mechanism → mechanism, zmtp.as-server → as_server, zmtp.filler → filler
 
 
 from scapy.layers.inet import TCP

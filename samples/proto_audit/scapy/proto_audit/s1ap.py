@@ -12,22 +12,19 @@ class S1AP(Packet):
         BitField("_pad0", 0, 8),
         ByteField("procedureCode", 0),
         ByteField("criticality", 0),
-        BitField("_pad1", 0, 8),
-        BitField("initiatingMessagevalue_element", 0, 168),
+        BitField("_pad1", 0, 32),
         ShortField("id", 0),
-        BitField("ProtocolIE_Field_element", 0, 96),
         ByteField("criticality_2", 0),
-        BitField("Global_ENB_ID_element", 0, 56),
-        LongField("ie_field_value_element", 0),
-        ShortField("mcc", 0),
+        BitField("_pad2", 0, 16),
         BitField("pLMNidentity", 0, 24),
-        ShortField("mnc", 0),
-        BitField("eNB_ID", 0, 24),
+        BitField("macroENB_ID", 0, 24),
+        BitField("_pad3", 0, 8),
         ShortField("id_2", 0),
         ByteField("criticality_3", 0),
-        ShortField("ie_field_value_element_2", 0),
+        BitField("_pad4", 0, 8),
+        ShortField("ie_field_value_element", 0),
     ]
-    # Sanitized IR field names: s1ap.procedureCode → procedureCode, s1ap.criticality → criticality, s1ap.initiatingMessagevalue_element → initiatingMessagevalue_element, s1ap.id → id, s1ap.ProtocolIE_Field_element → ProtocolIE_Field_element, s1ap.criticality → criticality_2, s1ap.Global_ENB_ID_element → Global_ENB_ID_element, s1ap.ie_field_value_element → ie_field_value_element, e212.mcc → mcc, s1ap.pLMNidentity → pLMNidentity, e212.mnc → mnc, s1ap.eNB_ID → eNB_ID, s1ap.id → id_2, s1ap.criticality → criticality_3, s1ap.ie_field_value_element → ie_field_value_element_2
+    # Sanitized IR field names: s1ap.procedureCode → procedureCode, s1ap.criticality → criticality, s1ap.id → id, s1ap.criticality → criticality_2, s1ap.pLMNidentity → pLMNidentity, s1ap.macroENB_ID → macroENB_ID, s1ap.id → id_2, s1ap.criticality → criticality_3, s1ap.ie_field_value_element → ie_field_value_element
 
 
 from scapy.layers.sctp import SCTP

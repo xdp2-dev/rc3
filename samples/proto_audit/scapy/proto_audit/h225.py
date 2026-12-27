@@ -9,6 +9,12 @@ class H225(Packet):
     name = "H225"
     PROTOCOL_NAME = "H225"
     fields_desc = [
-        BitField("H323_UserInformation_element", 0, 264),
+        IntField("h323_message_body", 0),
+        BitField("_pad0", 0, 24),
+        ByteField("h245Tunnelling", 0),
+        BitField("_pad1", 0, 32),
+        BitField("nsiOID", 0, 80),
+        BitField("_pad2", 0, 8),
+        BitField("nsp_data", 0, 80),
     ]
-    # Sanitized IR field names: h225.H323_UserInformation_element → H323_UserInformation_element
+    # Sanitized IR field names: h225.h323_message_body → h323_message_body, h225.h245Tunnelling → h245Tunnelling, h225.nsiOID → nsiOID, h225.nsp_data → nsp_data

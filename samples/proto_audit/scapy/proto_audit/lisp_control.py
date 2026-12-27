@@ -12,12 +12,9 @@ class LISP_Control(Packet):
         BitField("type", 0, 24),
         ByteField("records", 0),
         LongField("nonce", 0),
-        ShortField("keyid", 0),
-        ShortField("authlen", 0),
-        BitField("auth", 0, 160),
-        BitField("mapping", 0, 128),
+        ShortField("afi", 0),
     ]
-    # Sanitized IR field names: lisp.type → type, lisp.records → records, lisp.nonce → nonce, lisp.keyid → keyid, lisp.authlen → authlen, lisp.auth → auth, lisp.mapping → mapping
+    # Sanitized IR field names: lisp.type → type, lisp.records → records, lisp.nonce → nonce, lisp.mreq.srceid.afi → afi
 
 
 from scapy.layers.inet import UDP

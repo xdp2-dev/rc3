@@ -13,18 +13,14 @@ class RADIUS_ACCT(Packet):
         ByteField("id", 0),
         ShortField("length", 0),
         BitField("authenticator", 0, 128),
-        BitField("avp", 0, 48),
-        BitField("avp_2", 0, 48),
-        BitField("avp_3", 0, 48),
-        BitField("avp_4", 0, 112),
-        BitField("avp_5", 0, 152),
-        BitField("avp_6", 0, 152),
-        BitField("avp_7", 0, 48),
-        BitField("avp_8", 0, 48),
-        BitField("avp_9", 0, 152),
-        BitField("avp_10", 0, 144),
+        ByteEnumField("type", 0, {}),
+        ByteField("length_2", 0),
+        IntField("NAS_IP_Address", 0),
+        ByteEnumField("type_2", 0, {}),
+        ByteField("length_3", 0),
+        IntField("Acct_Status_Type", 0),
     ]
-    # Sanitized IR field names: radius.code → code, radius.id → id, radius.length → length, radius.authenticator → authenticator, radius.avp → avp, radius.avp → avp_2, radius.avp → avp_3, radius.avp → avp_4, radius.avp → avp_5, radius.avp → avp_6, radius.avp → avp_7, radius.avp → avp_8, radius.avp → avp_9, radius.avp → avp_10
+    # Sanitized IR field names: radius.code → code, radius.id → id, radius.length → length, radius.authenticator → authenticator, radius.avp.type → type, radius.avp.length → length_2, radius.NAS_IP_Address → NAS_IP_Address, radius.avp.type → type_2, radius.avp.length → length_3, radius.Acct_Status_Type → Acct_Status_Type
 
 
 from scapy.layers.inet import UDP

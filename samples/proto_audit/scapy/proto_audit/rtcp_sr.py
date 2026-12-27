@@ -13,14 +13,12 @@ class RTCP_SR(Packet):
         ByteField("pt", 0),
         ShortField("length", 0),
         IntField("senderssrc", 0),
-        IntField("msw", 0),
         LongField("ntp", 0),
-        IntField("lsw", 0),
         IntField("rtp", 0),
         IntField("packetcount", 0),
         IntField("octetcount", 0),
     ]
-    # Sanitized IR field names: rtcp.version → version, rtcp.pt → pt, rtcp.length → length, rtcp.senderssrc → senderssrc, rtcp.timestamp.ntp.msw → msw, rtcp.timestamp.ntp → ntp, rtcp.timestamp.ntp.lsw → lsw, rtcp.timestamp.rtp → rtp, rtcp.sender.packetcount → packetcount, rtcp.sender.octetcount → octetcount
+    # Sanitized IR field names: rtcp.version → version, rtcp.pt → pt, rtcp.length → length, rtcp.senderssrc → senderssrc, rtcp.timestamp.ntp → ntp, rtcp.timestamp.rtp → rtp, rtcp.sender.packetcount → packetcount, rtcp.sender.octetcount → octetcount
 
 
 from scapy.layers.inet import UDP
