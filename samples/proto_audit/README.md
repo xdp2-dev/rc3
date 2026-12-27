@@ -218,7 +218,7 @@ See [Nix Packaging](docs/nix-packaging.md) for flake outputs and source pinning.
 | [Protocol Dissectors](docs/dissectors.md) | Lua dissectors + saved specs for protocols stock Wireshark cannot decode |
 | [PCAP Round-Trip Plan](docs/pcap-roundtrip-plan.md) | Plan: per-protocol pcap coverage + pcap → IR → pcap byte-exact round-trip |
 | [PCAP Round-Trip Progress](docs/pcap-roundtrip-progress.md) | Implementation tracker: phase checklists, gap burn-down, exceptions, history |
-| [IR Def Quality Plan](docs/ir-def-quality-plan.md) | P1/P2 crosscheck agreement 48.2% → 95%: taxonomy, claims batches, vendored specs, def-enrichment queue (batch 3 landed: 80.1%) |
+| [IR Def Quality Plan](docs/ir-def-quality-plan.md) | P1/P2 crosscheck agreement 48.2% → 95%: taxonomy, claims batches, vendored specs, def-enrichment queue (batch 3 landed: 79.0%) |
 | [Status](docs/status.md) | Iteration history, current metrics, known issues |
 | [Coverage](docs/proto-audit-coverage.md) | Per-protocol source coverage analysis |
 | [Roadmap](docs/roadmap.md) | Scaling plan, completed phases, next steps |
