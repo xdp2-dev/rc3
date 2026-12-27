@@ -9,7 +9,8 @@ class IEEE802_11_Beacon(Packet):
     name = "IEEE802_11_Beacon"
     PROTOCOL_NAME = "IEEE802_11_Beacon"
     fields_desc = [
-        BitField("all", 0, 96),
-        BitField("all_2", 0, 592),
+        LongField("timestamp", 0),
+        ShortField("beacon", 0),
+        ShortField("ess", 0),
     ]
-    # Sanitized IR field names: wlan.fixed.all → all, wlan.tagged.all → all_2
+    # Sanitized IR field names: wlan.fixed.timestamp → timestamp, wlan.fixed.beacon → beacon, wlan.fixed.capabilities.ess → ess

@@ -166,6 +166,7 @@ from .mysql import MySQL
 from .nas_5gs import NAS_5GS
 from .nas_eps import NAS_EPS
 from .nats import NATS
+from .nbss import NBSS
 from .netconf import NETCONF
 from .nfsv4 import NFSv4
 from .ngap import NGAP
@@ -504,6 +505,7 @@ __all__ = [
     "NAS_5GS",
     "NAS_EPS",
     "NATS",
+    "NBSS",
     "NETCONF",
     "NFSv4",
     "NGAP",

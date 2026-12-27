@@ -99,12 +99,17 @@ let
   #   - net/bridge/br_stp.c (STP BPDU structs)
   #   - net/ipv4/ip_gre.c, net/ipv6/ip6_gre.c
   #   - net/mpls/, net/nsh/, net/openvswitch/
+  # fs/smb/ has the SMB server/client PDU headers:
+  #   - fs/smb/common/smb1pdu.h (struct smb_hdr — the 32-byte SMB1
+  #     header, unions flattened by the widest view)
+  #   - fs/smb/common/smb2pdu.h (struct smb2_hdr — the 64-byte SMB2/3
+  #     header: ProtocolId..Signature)
   kernelSrc = pkgs.runCommand "linux-kernel-src-${kernelVersion}" {
     src = pkgs.linuxKernel.kernels.linux_7_0.src;
   } ''
     mkdir -p $out
     tar xf $src --strip-components=1 -C $out \
-      --wildcards '*/include/*' '*/drivers/net/*' '*/drivers/infiniband/*' '*/net/*'
+      --wildcards '*/include/*' '*/drivers/net/*' '*/drivers/infiniband/*' '*/net/*' '*/fs/smb/*'
   '';
 
   # ── Userland protocol sources (packed C struct libraries) ──

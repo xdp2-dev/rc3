@@ -12,9 +12,15 @@ class PCEP(Packet):
         ByteField("version", 0),
         ByteField("msg", 0),
         ShortField("msg_length", 0),
-        LongField("open", 0),
+        ByteField("object", 0),
+        ByteEnumField("type", 0, {}),
+        ShortField("object_length", 0),
+        ByteField("pcep_version", 0),
+        ByteField("keepalive", 0),
+        ByteField("deadtime", 0),
+        ByteField("sid", 0),
     ]
-    # Sanitized IR field names: pcep.version → version, pcep.msg → msg, pcep.msg_length → msg_length, pcep.obj.open → open
+    # Sanitized IR field names: pcep.version → version, pcep.msg → msg, pcep.msg_length → msg_length, pcep.object → object, pcep.obj.open.type → type, pcep.object_length → object_length, pcep.obj.open.pcep_version → pcep_version, pcep.obj.open.keepalive → keepalive, pcep.obj.open.deadtime → deadtime, pcep.obj.open.sid → sid
 
 
 from scapy.layers.inet import TCP
