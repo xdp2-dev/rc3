@@ -909,6 +909,7 @@ pub fn protocol_table() -> Vec<ProtocolNames> {
             .libpcap("mpeg_ts_header", "pcap/proto_audit/mpeg_ts.h"),
         PN::new("RTP", 12)
             .xdp2("xdp2_parse_rtp").scapy("RTP").tshark("rtp")
+            .xdp2_hdr("rtp_header", "xdp2/proto_defs/transport/proto_rtp.h")
             .etherparse("RtpHeader", "src/proto_audit/rtp.rs")
             .libpcap("rtp_header", "pcap/proto_audit/rtp.h")
             .kaitai("rtp_packet", "rtp_packet.ksy")
@@ -2320,7 +2321,7 @@ pub fn protocol_table() -> Vec<ProtocolNames> {
             .xdp2("xdp2_parse_gnoi").tshark("grpc").variable(),
         // ── Streaming / Media ──
         PN::new("RTP_MPEG", 4)
-            .xdp2("xdp2_parse_rtp_mpeg").tshark("mpeg-pes").variable()
+            .xdp2("xdp2_parse_rtp_mpeg").tshark("mp2t").variable()
             .rfcs(&[2250]),
         PN::new("RTP_H264", 1)
             .xdp2("xdp2_parse_rtp_h264").tshark("h264").variable()

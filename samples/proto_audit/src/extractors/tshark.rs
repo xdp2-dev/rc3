@@ -379,7 +379,23 @@ pub fn decode_as_hints(proto: &str) -> Vec<&'static str> {
         // S7COMM: port 102 dissects natively (tpkt→cotp→s7comm heuristics);
         // cotp/q931 are not registered on tcp.port, which makes tshark error out
         "S7COMM" => vec!["tcp.port==102,tpkt"],
-        "RTP_H264" | "RTP_H265" | "RTP_MPEG" | "RTP_OPUS" => vec!["udp.port==5004,rtp"],
+        // RTP codec dissectors: the rtp.pt decode-as table has h264/h265 at
+        // PT 96 (dynamic) and mp2t at PT 33 (static, MPEG-II transport
+        // streams, RFC 2250 §3.3); PT 32 (MPV) maps to "mpeg1" in tshark,
+        // not "mpeg-pes" — decode-as cannot reach mpeg-pes from rtp.pt
+        // (unregistered on that table), so RTP_MPEG claims the mp2t shape.
+        // PT 111 (OPUS) has no tshark dissector — the body stays rtp.payload
+        // and RTP_OPUS rides the UDP:5004 route directly.
+        // H.264/H.265 both ride dynamic PTs (96/97 here — 96 is the
+        // conventional H.264 PT, RFC 6184; H.265 claims 97 so the two
+        // routes stay distinct — a shared 96 would dispatch both templates
+        // to whichever route the walk resolves first). MPEG-2 TS is PT 33
+        // (RFC 2250 §3.3; tshark's mpeg1 lives on PT 32 but no mp2t table
+        // entry), and RTP_OPUS rides the UDP:5004 route directly (its
+        // claim needs no h264-style second leg).
+        "RTP_H264" => vec!["udp.port==5004,rtp", "rtp.pt==96,h264"],
+        "RTP_H265" => vec!["udp.port==5004,rtp", "rtp.pt==97,h265"],
+        "RTP_MPEG" | "RTP_OPUS" => vec!["udp.port==5004,rtp"],
         "RTCP_SR" | "RTCP_RR" => vec!["udp.port==5005,rtcp"],
         "Diameter_S6a" => vec!["tcp.port==3868,diameter"],
         "EtherNet_IP" => vec!["tcp.port==44818,enip"],
@@ -901,6 +917,168 @@ pub fn extract_protocol_from_pdml_tree(
         }
     }
     best
+}
+
+/// Parse a tshark bit-position diagram — the showname prefix before
+/// " = " made of '.', '0', '1' and spaces (".... .... 0... .... ....
+/// .... .... .... = Transport Error Indicator: 0"). Diagram position i
+/// is the i-th MSB-first bit of the window starting at the field's
+/// `pos`, so the first and last non-dot positions place the field
+/// exactly: mp2t.tei's '0' at position 8 is bit 8 of the 4-byte TS
+/// word, h264.pic_width_in_mbs_minus1's ".... ..01  0... ...." is bits
+/// 6-8 of its 2-byte window. Returns (first bit, bit count).
+fn diagram_bits(show_name: &str) -> Option<(usize, usize)> {
+    let (prefix, _) = show_name.split_once(" = ")?;
+    if prefix.is_empty()
+        || !prefix
+            .chars()
+            .all(|c| c == '.' || c == '0' || c == '1' || c == ' ')
+    {
+        return None;
+    }
+    let pat: String = prefix.chars().filter(|c| *c != ' ').collect();
+    let first = pat.find(|c| c != '.')?;
+    let last = pat.rfind(|c| c != '.')?;
+    Some((first, last - first + 1))
+}
+
+/// Tree-IR extraction with exact bit placement for bitfield-heavy
+/// dissectors (the RTP codec payload layers: h264/h265 NAL units, mp2t
+/// packets). Two refinements over [`extract_protocol_from_pdml_tree`]:
+/// - only leaf fields are collected — interior nodes (named wrappers
+///   such as mp2t.header, or the unnamed "NAL Unit Payload" wrappers)
+///   are containers whose own spans overlap the leaves and would
+///   double-claim bytes;
+/// - each field's placement comes from the showname bit-position
+///   diagram when present, giving the exact bit offset/size — the
+///   byte-size conversion ([`to_protocol_def_with`]) collapses every
+///   sub-byte field of a window onto the same byte offset, where the
+///   (offset, size) dedup drops all but one.
+/// Fields whose `pos` sits below the protocol's own start (RBSP
+/// pseudo-views such as h265.pic_type, which tshark reports at pos 0)
+/// carry no wire placement and are skipped.
+pub fn extract_protocol_from_pdml_tree_bits(
+    packets: &[Vec<PdmlProtoNode>],
+    dissector_name: &str,
+) -> Option<PdmlProtocol> {
+    fn collect_leaf_fields(fields: &[PdmlFieldNode], out: &mut Vec<PdmlField>) {
+        for f in fields {
+            if f.children.is_empty() {
+                if !f.name.is_empty() {
+                    out.push(PdmlField {
+                        name: f.name.clone(),
+                        show_name: f.show_name.clone(),
+                        pos: f.pos,
+                        size: f.size,
+                        value: f.value.clone(),
+                        show: f.show.clone(),
+                        hide: f.hide,
+                    });
+                }
+            } else {
+                collect_leaf_fields(&f.children, out);
+            }
+        }
+    }
+    let mut best: Option<PdmlProtocol> = None;
+    for packet in packets {
+        for proto in packet {
+            if proto.name != dissector_name {
+                continue;
+            }
+            let mut fields = Vec::new();
+            collect_leaf_fields(&proto.fields, &mut fields);
+            let cand = PdmlProtocol {
+                name: proto.name.clone(),
+                show_name: proto.show_name.clone(),
+                pos: proto.pos,
+                size: proto.size,
+                fields,
+            };
+            if best
+                .as_ref()
+                .map_or(true, |b| cand.fields.len() > b.fields.len())
+            {
+                best = Some(cand);
+            }
+        }
+    }
+    best
+}
+
+/// Convert a [`PdmlProtocol`] from
+/// [`extract_protocol_from_pdml_tree_bits`] into a [`ProtocolDef`]:
+/// leaf fields placed by their showname bit diagrams (byte-sized when
+/// a field carries no diagram). The def's declared size is the leaf
+/// fields' span, not the layer's — the leaf fields may cover only the
+/// header (mp2t's 8 bitfields of a 188-byte TS packet), and the build
+/// gate compares the module's `bytes(leaf_cls())` against the pcap
+/// serializer's packing of the same IR defaults byte-for-byte, so the
+/// two must agree on the fields' span (a 188-byte declared minimum
+/// would make every build a length mismatch).
+pub fn to_protocol_def_bits(pdml: &PdmlProtocol) -> ProtocolDef {
+    let mappings = type_mapping::load_tshark_mappings(None)
+        .expect("embedded tshark mappings should always parse");
+    let proto_byte_offset = pdml.pos;
+    let mut fields = Vec::new();
+
+    for pf in &pdml.fields {
+        if pf.size == 0 || pf.hide || pf.name.is_empty() {
+            continue;
+        }
+        if is_blocked_tshark_field(&pf.name, &mappings) {
+            continue;
+        }
+        // RBSP pseudo-views report pos 0 — below the protocol's own
+        // start, i.e. no wire placement at all
+        if pf.pos < proto_byte_offset {
+            continue;
+        }
+        let (offset_bits, size_bits) = match diagram_bits(&pf.show_name) {
+            Some((first, len)) => (
+                (pf.pos - proto_byte_offset) as u32 * 8 + first as u32,
+                len as u32,
+            ),
+            None => ((pf.pos - proto_byte_offset) * 8, pf.size * 8),
+        };
+        if size_bits == 0 {
+            continue;
+        }
+        let field_type = infer_field_type(&pf.name, &pf.show, size_bits, &mappings);
+        let endian = if size_bits <= 8 {
+            Endian::Na
+        } else {
+            Endian::Big
+        };
+        fields.push(
+            FieldDef::new(pf.name.clone(), offset_bits, size_bits, field_type)
+                .with_endian(endian)
+                .with_description(pf.show_name.clone())
+                .with_source_name("tshark", pf.name.clone()),
+        );
+    }
+
+    // Deduplicate fields with same offset (tshark sometimes expands
+    // bitfields without a diagram, e.g. the ue(v) RBSP fields that share
+    // their byte)
+    fields.sort_by_key(|f| (f.offset_bits, f.size_bits));
+    fields.dedup_by(|a, b| a.offset_bits == b.offset_bits && a.size_bits == b.size_bits);
+
+    let field_count = fields.len() as u32;
+    let total_bits = fields
+        .iter()
+        .map(|f| f.offset_bits + f.size_bits)
+        .max()
+        .unwrap_or(0);
+
+    ProtocolDef::new(pdml.name.clone(), total_bits)
+        .with_fields(fields)
+        .with_source(
+            "tshark",
+            SourceInfo::new(pdml.name.clone())
+                .with_field_count(field_count)
+                .with_min_header_bytes((total_bits + 7) / 8),
+        )
 }
 
 /// Map a tshark PDML dissector name (the `<proto name="...">` attribute) to
