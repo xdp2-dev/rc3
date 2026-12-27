@@ -110,40 +110,50 @@ informational.
 
 ## The queue (worst-first, from the 2026-12-26 artifact)
 
-Bucket A — all-gap, unclaimed (54 protocols; the top 24):
+Bucket A — all-gap, unclaimed (54 protocols; the top 24). Phase 1
+column = template-IR claim status after the batch-1 pass (2026-12-26):
+*claimed ✓*, *no-layer* (the template dissects no target layer —
+GRE_WCCPv2/SixToFour probes found none; hand-def, Phase 3), or the
+phase it waits on.
 
 | Protocol | P1 fields | Spec (source) | Phase |
 |---|---|---|---|
 | IEEE802_11_Data | 63 | IEEE 802.11-2020 (restricted → curated) | 3 |
-| SixToFour | 49 | RFC 3056 | 1→3 |
-| H225 | 32 | ITU-T H.225.0 (restricted → curated) | 1 (tree) |
-| SIP | 31 | RFC 3261 | 1 (tree) |
+| SixToFour | 49 | RFC 3056 | 3 (no target layer) |
+| H225 | 32 | ITU-T H.225.0 (restricted → curated) | ✓ claimed (tree; partial 6/28) |
+| SIP | 31 | RFC 3261 | ✓ claimed (tree, 29 agree, full) |
 | IB AETH/DETH/RETH/ImmDt/RDETH/BTH/… ×10 | 24–28 each (87) | IBTA Vol.1 (restricted → curated) | 3 (one summary) |
-| IPFIX | 28 | RFC 7011 | 1 (tree) |
-| TIPC | 22 | tipc.io (curated) | 1 (tree) |
-| PGM | 20 | RFC 3208 | 1 (tree) |
+| IPFIX | 28 | RFC 7011 | ✓ claimed (tree, full) |
+| TIPC | 22 | tipc.io (curated) | ✓ claimed (tree, full) |
+| PGM | 20 | RFC 3208 | ✓ claimed (tree, full) |
 | IEEE802_11_Beacon | 19 | IEEE (restricted) | 3 |
-| GRE_WCCPv2 | 16 | WCCPv2 I-D (vendorable) | 1 |
-| MPLS-OAM | 14 | RFC 4379 | 1 |
-| BACnet | 13 | ASHRAE 135 (restricted → curated) | 1 |
-| LISP_Control | 13 | RFC 6830 | 1 |
-| RADIUS_ACCT | 12 | RFC 2866 | 1 |
+| GRE_WCCPv2 | 16 | WCCPv2 I-D (vendorable) | 3 (no target layer) |
+| MPLS-OAM | 14 | RFC 4379 | ✓ claimed (tree, 5 agree + 5 reviews of 14 — 5 gaps left) |
+| BACnet | 13 | ASHRAE 135 (restricted → curated) | 1 (claim extracted, still 8 gaps — Phase 3) |
+| LISP_Control | 13 | RFC 6830 | ✓ claimed (tree, 4 direct, full via reviews) |
+| RADIUS_ACCT | 12 | RFC 2866 | ✓ claimed (tree, full) |
 | SOME_IP | 12 | AUTOSAR (restricted → curated) | 3 |
-| RTCP | 11 | RFC 3550 | 1 |
+| RTCP | 11 | RFC 3550 | ✓ claimed (tree, full) |
 | NC-SI | 10 | DMTF (restricted → curated) | 3 |
-| GTP-C / GTP-U / GTP_Prime | 9/9/7 | 3GPP TS 29.060 / 32.295 (restricted → curated) | 1 |
+| GTP-C / GTP-U / GTP_Prime | 9/9/7 | 3GPP TS 29.060 / 32.295 (restricted → curated) | GTP-C/GTP-U ✓ claimed (tree, full; GTP-C slot override `gtpv2`); GTP_Prime 3 |
 | SNAP | 9 | IEEE 802 (restricted → curated) | 3 |
-| Syslog | 9 | RFC 5424 | 1 |
-| VXLAN | 9 | RFC 7348 | 1 |
-| IRC | 8 | RFC 2812 | 1 |
-| RADIUS_COA | 8 | RFC 5176 | 1 |
-| HTTP | 7 | RFC 9110/9112 | 1 |
+| Syslog | 9 | RFC 5424 | ✓ claimed (tree, full) |
+| VXLAN | 9 | RFC 7348 | ✓ claimed (tree, 4 byte-aligned + reviews, full) |
+| IRC | 8 | RFC 2812 | ✓ claimed (tree, full) |
+| RADIUS_COA | 8 | RFC 5176 | ✓ claimed (tree, full) |
+| HTTP | 7 | RFC 9110/9112 | retired (variable-length text — claim breaks validate) |
 | …30 more (Telnet, IMAP, POP3, LDAP, NFSv4, Modbus TCP, MGCP, MEGACO, Teredo, LISP, ONC-RPC, SNMP_Trap, SSH, PostgreSQL, IPv6_MobileIP, XCP, PPI, H323, M3UA, IEC_104, ERSPAN_V3, SDP, Thread, …) | 146 | mixed | 1→3 |
 
-Bucket B — all-gap, claim exists but joins nothing (14): DoH 21 (RFC 8484;
-the DNS fields nest), Cassandra 16, MongoDB 12, H245 10 (tree-claimed),
-VRRP_IPv6 10, ZeroMQ 8, SUA 8, EtherType_TSN 3, Redis 3, gNMI 3, gNOI 3,
-gRPC 3, RTMP 2, IEC-MMS 1 — tree extraction / claim repair.
+Bucket B — all-gap, claim exists but joins nothing (14). After batch 1:
+Cassandra 9, ZeroMQ 6, VRRP_IPv6 8, EtherType_TSN 3, RTMP 2 now join
+(the claim-first ranking fix — see the progress log); MongoDB joins 5 with
+4 gaps left; IEC-MMS 1 joins. Retired with cause: DoH 21, gNMI 3, gNOI 3
+(the P2 walk claims the layer at the wrong offset; every field parses
+wrong bytes — dns.id p1=1234 p2=4854) and HTTP 7 (variable-length text
+freezes template-time sizes; round-trip emits `_pad0`, validate FAILS) —
+these need the http2/grpc framing walked or a hand def (Phase 3), not a
+claim. H245 10 (tree-claimed), SUA 8 remain for claim repair; gRPC 3,
+Redis 3 unchanged.
 
 Bucket C — worst partial gaps (59): FC_ELS_FLOGI 23/40, IB AtomicETH 22/27,
 SMB 19/36, S1AP 15/28, OSPF 14/22, IB BTH 13/22, PCEP 13/18, DHCP 11/24,
@@ -158,3 +168,5 @@ M2PA 5, M3UA 5, NGAP 2, gRPC 2, H245 1, IB AtomicETH/BTH/RETH 1 each.
 | Date | Phase | Change |
 |---|---|---|
 | 2026-12-26 | — | Plan written; taxonomy measured from the shipped artifact (277 compared, 922/1912 = 48.2%). |
+| 2026-12-26 | 2 | **Batch 1 tree claims + claim-first ranking.** 17 protocols claimed (H225, SIP, IPFIX, PGM, TIPC, BACnet, GTP-C slot `gtpv2`, GTP-U, VXLAN, Syslog, IRC, HTTP, RTCP, LISP_Control, MPLS-OAM, RADIUS_ACCT, RADIUS_COA); GRE_WCCPv2/SixToFour rejected (no target layer). Two ranking bugs fixed: the template-claim path ran *after* the generic combo-capture path (claims never fired for layers present in the shared capture), and claim defs lost the field-count ranking to scapy/kernel defs even when tshark's own dissection agreed by construction — claims are curated decisions and now outrank both, non-empty claims only (`generation_source = "tshark-template-claim"`). This also unblocked pre-existing claims (Cassandra, ZeroMQ, VRRP_IPv6, EtherType_TSN, RTMP, MongoDB, IEC-MMS). Retired 5 claims with cause, all measured against their own oracle: DoH/gNMI/gNOI (wrong-offset parses — the http2/grpc framing the oracle walked is opaque to the native walk), IEC-SV (per-protocol agreement 100%→50%), HTTP (variable-length text fields freeze template-time sizes; round-trip emits `_pad0` and validate FAILS). A claim must hold crosscheck AND validate. Shipped artifact: agree 922→1100, gaps 937→692, mismatch 53→53, **48.2%→59.6%**; roundtrip battery 562/565 byte-exact, fail 0, no regressions; `proto-audit-validate-all` EXIT 0; cargo test 661/0/2. BACnet's claim extracted but 8 gaps remain (Phase 3); IEC-SV read 0 this run via the known P1 wobble (no claim in the tree — code path unchanged). |
+| 2026-12-26 | 2 (data) | Batch-1 per-protocol conversion (artifact): full conversions — SIP 29, IPFIX 22, PGM 13, TIPC 9, RADIUS_ACCT 12, RTCP 10, VRRP_IPv6 8, RADIUS_COA 8, Syslog 8, IRC 8, Cassandra 9, ZeroMQ 6, GTP-C 5, GTP-U 4, VXLAN 4, LISP_Control 4, EtherType_TSN 3, RTMP 2, MongoDB 5/9; partial — H225 6/28 (22 gaps left), MPLS-OAM 5/10 (5 left). Remaining top gaps: IEEE802_11_Data 63, SixToFour 49, H225 22, IB family (AETH 22, RETH 18, BTH 13, DETH 10 — one curated summary, 87 total), DoH 21, IEEE802_11_Beacon 19, SMB 19, GRE_WCCPv2 16, S1AP 15, OSPF 14. |
