@@ -333,9 +333,47 @@ fn try_template_ir(
     } else {
         extractors::tshark::to_protocol_def(&pdml)
     };
+    // Drop COVERING VIEWS — fields whose range strictly contains two or
+    // more other fields (tshark's display groupings: SIP's
+    // `Request-Line` covers Method+r-uri+…, `msg_hdr` covers the header
+    // block). The scapy builder concatenates field sizes, so a def
+    // carrying them builds sum-of-sizes bytes against the record's
+    // extent (SIP: 753 vs 275) — the leaves tile the extent, and the
+    // P1 covering field still joins as a covered split (deferred
+    // classification: it overlaps the agreed leaves). A container of
+    // exactly ONE field stays (single-wrapper parents are layout, not
+    // grouping).
+    drop_covering_views(&mut def.fields);
     def.name = proto.to_string();
     def.generation_source = Some("tshark-template-claim".to_string());
     Some(def)
+}
+
+/// Remove fields whose [offset, offset+size) strictly contains the
+/// ranges of two or more other fields (see `try_template_ir`).
+fn drop_covering_views(fields: &mut Vec<ir::FieldDef>) {
+    let keep: Vec<bool> = fields
+        .iter()
+        .map(|f| {
+            let end = f.offset_bits as usize + f.size_bits as usize;
+            let inside = fields
+                .iter()
+                .filter(|g| {
+                    g.size_bits > 0
+                        && g.size_bits < f.size_bits
+                        && (g.offset_bits as usize) >= f.offset_bits as usize
+                        && (g.offset_bits as usize + g.size_bits as usize) <= end
+                })
+                .count();
+            inside < 2
+        })
+        .collect();
+    let mut i = 0;
+    fields.retain(|_| {
+        let k = keep[i];
+        i += 1;
+        k
+    });
 }
 
 /// Filter a monolithic layer's PDML down to one nested subtree and let
@@ -360,6 +398,12 @@ fn subtree_pdml(
 ) -> Option<extractors::tshark::PdmlProtocol> {
     // Wrapper-derived extent first: the tshark tree nests RETH inside
     // AtomicETH, so the wrapper's own span is the true subtree boundary.
+    // The wrapper itself is EXCLUDED from the fields: it is tshark's
+    // display grouping (the whole header as one field), and keeping it
+    // double-writes the header — the scapy builder concatenates fields,
+    // so an IB BTH def with the 12-byte wrapper plus its 7 children
+    // builds 24 bytes against the record's 12 (the P1 wrapper field
+    // still joins — as a covered split overlapping the agreed leaves).
     let wrapper = pdml
         .fields
         .iter()
@@ -369,7 +413,10 @@ fn subtree_pdml(
         .fields
         .iter()
         .filter(|f| {
-            f.size > 0 && f.pos >= min_pos && f.pos + f.size <= end
+            f.size > 0
+                && f.name != slot
+                && f.pos >= min_pos
+                && f.pos + f.size <= end
         })
         .cloned()
         .collect();

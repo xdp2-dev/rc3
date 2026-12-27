@@ -144,11 +144,27 @@ pub fn generate_scapy(proto: &ProtocolDef) -> String {
 
     // Bit-position cursor: Scapy fields chain implicitly, so an IR gap
     // (kernel bitfield padding — NL_Diag_TCPInfo's 5 bits at [59,64)) must
-    // become an explicit pad BitField or every later field shifts left
+    // become an explicit pad BitField or every later field shifts left.
+    // Fields iterate in OFFSET order (the IR keeps document order, and a
+    // dissection tree is not always offset-sorted — SIP's `msg_hdr` block
+    // precedes its leaves); a field whose range starts before the cursor
+    // (overlap — a covering view that survived the def conversion) would
+    // double-emit its bytes, so it is skipped: the byte-exact build
+    // compares against the pcap serializer, which places fields at their
+    // offsets and would simply overwrite them in document order anyway.
     let mut cursor: u32 = 0;
     let mut pad_no: u32 = 0;
     let mut seen_names: std::collections::HashSet<String> = std::collections::HashSet::new();
-    for field in proto.fields.iter().filter(|f| f.offset_bits < prefix_end) {
+    let mut sorted_fields: Vec<&crate::ir::FieldDef> = proto
+        .fields
+        .iter()
+        .filter(|f| f.offset_bits < prefix_end)
+        .collect();
+    sorted_fields.sort_by_key(|f| f.offset_bits);
+    for field in sorted_fields {
+        if field.offset_bits + field.size_bits <= cursor {
+            continue; // fully covered by an earlier field
+        }
         if field.offset_bits > cursor {
             let gap = field.offset_bits - cursor;
             out.push_str(&format!(
@@ -167,12 +183,22 @@ pub fn generate_scapy(proto: &ProtocolDef) -> String {
     // byte: the pcap serializer zero-pads the same tail byte, so the two
     // builds stay byte-comparable. Repeat groups are byte-multiple
     // elements by construction and are emitted after this point.
-    if proto.repeats.is_empty() && cursor % 8 != 0 {
-        out.push_str(&format!(
-            "        BitField(\"_tailpad{}\", 0, {}),\n",
-            pad_no,
-            8 - (cursor % 8)
-        ));
+    //
+    // The same rule covers a TRAILING HOLE: a claim def's min_header is
+    // the dissected extent (SIP's layer ends with the body's trailing
+    // `\r\n`), and the serializer packs min_header bytes zero-filling
+    // past the last field — scapy would build only up to the last field
+    // (273 vs 275 bytes), so pad the whole gap.
+    if proto.repeats.is_empty() {
+        let byte_len = (proto.min_header_bits + 7) / 8;
+        let target_bits = byte_len * 8;
+        if target_bits > cursor {
+            out.push_str(&format!(
+                "        BitField(\"_tailpad{}\", 0, {}),\n",
+                pad_no,
+                target_bits - cursor
+            ));
+        }
     }
     for group in &proto.repeats {
         let elem_class = format!("{}{}", class_name, canonical_to_pascal(&group.name));

@@ -407,6 +407,13 @@ fn compare_fields(
     };
     let mut used_p2 = vec![false; f2s.len()];
     let mut agreed_p2 = vec![false; f2s.len()];
+    // p1-only fields wait for classification until every join has run:
+    // the covered-split (re-view) test checks whether the bytes overlap a
+    // P2 field that agreed with ANOTHER P1 view, and tshark emits a
+    // monolithic wrapper (`infiniband.bth`, 12 bytes) BEFORE the leaves
+    // it groups (`infiniband.bth.opcode` …) — classifying inline would
+    // see no agreed P2 field yet and mark the wrapper a gap.
+    let mut p1_only: Vec<(&packet_ir::FieldValue, bool)> = Vec::new();
 
     for f1 in &f1s {
         // Best unused join: prefer an equal-bits one
@@ -441,42 +448,50 @@ fn compare_fields(
             }
             None => {
                 a.p1_only += 1;
-                if a.p1_only_examples.len() < 8 {
-                    let note = if duplicate_view { " (duplicate view)" } else { "" };
-                    a.p1_only_examples.push(format!("{}{}", f1.name, note));
-                }
-                // Explained class 1: the bytes overlap a P2 field that
-                // agreed with another P1 view (tshark blows 1-bit views up
-                // to whole bytes — `ip.flags.rb` shares its byte with the
-                // 3-bit `flags` field P2 agreed on)
-                let covered = f2s.iter().zip(&agreed_p2).any(|(f2, ok)| {
-                    *ok && overlaps(f2, f1)
-                });
-                // Explained class 2: a sibling layer's field joins these
-                // bytes with equal bits (monolithic-layer split — see
-                // the doc comment above)
-                let sibling = sibs.iter().any(|fs| {
-                    fs.iter().any(|f2| p1_matches_p2(f1, f2) == Some(true))
-                });
-                // Explained class 3: beyond what the IR def describes
-                let beyond = boundary_abs
-                    .map(|h| f1.offset_bits >= h)
-                    .unwrap_or(false);
-                if covered {
-                    a.p1_review += 1;
-                } else if sibling {
-                    a.p1_sibling += 1;
-                    if a.sibling_examples.len() < 8 {
-                        a.sibling_examples.push(f1.name.clone());
-                    }
-                } else if beyond {
-                    a.p1_beyond += 1;
-                } else {
-                    a.p1_gap += 1;
-                    if a.gap_examples.len() < 8 {
-                        a.gap_examples.push(f1.name.clone());
-                    }
-                }
+                p1_only.push((f1, duplicate_view));
+            }
+        }
+    }
+    for (f1, duplicate_view) in p1_only {
+        if a.p1_only_examples.len() < 8 {
+            let note = if duplicate_view { " (duplicate view)" } else { "" };
+            a.p1_only_examples.push(format!("{}{}", f1.name, note));
+        }
+        // Explained class 1: the bytes overlap a P2 field that
+        // agreed with another P1 view (tshark blows 1-bit views up
+        // to whole bytes — `ip.flags.rb` shares its byte with the
+        // 3-bit `flags` field P2 agreed on; a monolithic wrapper
+        // overlaps the leaves it groups)
+        let covered = f2s.iter().zip(&agreed_p2).any(|(f2, ok)| {
+            *ok && overlaps(f2, f1)
+        });
+        // Explained class 2: a sibling layer's field joins these
+        // bytes with equal bits, or a sibling layer's fields TILE the
+        // bytes exactly (a monolithic wrapper is the concatenation of
+        // the sibling's leaves — tshark groups them; byte-equality
+        // keeps it honest: a sibling with wrong bits does NOT earn
+        // coverage)
+        let sibling = sibs.iter().any(|fs| {
+            fs.iter().any(|f2| p1_matches_p2(f1, f2) == Some(true))
+                || sibling_tiles(f1, fs)
+        });
+        // Explained class 3: beyond what the IR def describes
+        let beyond = boundary_abs
+            .map(|h| f1.offset_bits >= h)
+            .unwrap_or(false);
+        if covered {
+            a.p1_review += 1;
+        } else if sibling {
+            a.p1_sibling += 1;
+            if a.sibling_examples.len() < 8 {
+                a.sibling_examples.push(f1.name.clone());
+            }
+        } else if beyond {
+            a.p1_beyond += 1;
+        } else {
+            a.p1_gap += 1;
+            if a.gap_examples.len() < 8 {
+                a.gap_examples.push(f1.name.clone());
             }
         }
     }
@@ -496,6 +511,46 @@ fn overlaps(f2: &packet_ir::FieldValue, f1: &packet_ir::FieldValue) -> bool {
     let start1 = f1.offset_bits as usize;
     let end1 = start1 + f1.size_bits as usize;
     start1 < end2 && start2 < end1
+}
+
+/// Does a sibling layer's fields tile this P1-only field's bytes exactly,
+/// with equal bytes? A monolithic wrapper (`infiniband.bth`, 12 bytes) is
+/// the concatenation of the sibling BTH layer's leaves — tshark groups
+/// them for display, the native walk claims each header separately. The
+/// tiling must be contiguous, start- and end-aligned with the wrapper, and
+/// byte-equal — a sibling that merely overlaps with different values does
+/// NOT earn coverage.
+fn sibling_tiles(
+    f1: &packet_ir::FieldValue,
+    sib: &[packet_ir::FieldValue],
+) -> bool {
+    if f1.size_bits % 8 != 0 {
+        return false;
+    }
+    let start = f1.offset_bits as usize;
+    let end = start + f1.size_bits as usize;
+    let mut fields: Vec<&packet_ir::FieldValue> = sib
+        .iter()
+        .filter(|f| {
+            f.size_bits > 0
+                && (f.offset_bits as usize) >= start
+                && (f.offset_bits as usize + f.size_bits as usize) <= end
+        })
+        .collect();
+    if fields.is_empty() {
+        return false;
+    }
+    fields.sort_by_key(|f| f.offset_bits);
+    let mut cursor = start;
+    let mut raw: Vec<u8> = Vec::new();
+    for f in fields {
+        if (f.offset_bits as usize) != cursor {
+            return false; // not contiguous
+        }
+        cursor += f.size_bits as usize;
+        raw.extend_from_slice(&f.raw.0);
+    }
+    cursor == end && raw == f1.raw.0
 }
 
 fn hex(b: &[u8]) -> String {
