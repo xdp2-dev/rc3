@@ -1346,18 +1346,30 @@ mod tests {
         // Phase 3: a class whose fixed fields end off a byte boundary
         // cannot build — post_build's `pkt + pay` raises TypeError on
         // scapy's tuple bit-buffer (IEEE 802.11's 250-bit IR). The pad
-        // zero-fills to the byte, matching the pcap serializer's buffer.
+        // zero-fills to min_header's BYTE LENGTH (the serializer packs
+        // that many bytes zero-filling past the last field — a claim
+        // def's dissected extent often ends beyond its last field: SIP's
+        // 275-byte layer ends with the body's trailing CRLF), so a
+        // 256-bit def with fields ending at bit 34 pads 222.
         let out = generate_scapy(&ProtocolDef::new("W", 256).with_fields(vec![
             FieldDef::new("a", 0, 16, FieldType::Uint),
             FieldDef::new("b", 16, 8, FieldType::Uint),
             FieldDef::new("c", 24, 10, FieldType::Uint),
         ]));
-        assert!(out.contains("BitField(\"_tailpad0\", 0, 6)"));
+        assert!(out.contains("BitField(\"_tailpad0\", 0, 222)"));
         // byte-aligned totals get no pad
         let out2 = generate_scapy(&ProtocolDef::new("W2", 32).with_fields(vec![
             FieldDef::new("a", 0, 32, FieldType::Uint),
         ]));
         assert!(!out2.contains("_tailpad"));
+        // a trailing HOLE inside the last byte still pads to the byte:
+        // 10-bit fields end at 34, min_header 40 (5 bytes)
+        let out3 = generate_scapy(&ProtocolDef::new("W3", 40).with_fields(vec![
+            FieldDef::new("a", 0, 16, FieldType::Uint),
+            FieldDef::new("b", 16, 8, FieldType::Uint),
+            FieldDef::new("c", 24, 10, FieldType::Uint),
+        ]));
+        assert!(out3.contains("BitField(\"_tailpad0\", 0, 6)"));
     }
 
     #[test]
