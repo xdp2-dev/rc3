@@ -232,6 +232,11 @@ const TEMPLATE_IR_TREE_CLAIMS: &[&str] = &[
     // existing IEEE802.11 → Beacon route dispatches on frame_control
     // 0x0080 and the child starts at the parent's payload = the body).
     "IEEE802_11_Data", "IEEE802_11_Beacon",
+    // FC_ELS: tshark dissects the whole ELS payload as ONE monolithic
+    // `fcels` layer (the IB pattern); the flat claim extractor loses the
+    // nested service-parameter subtrees — FLOGI's logi/cls fields (22
+    // gaps in the batch-3 artifact). Tree claim keeps them.
+    "FC_ELS_FLOGI",
     // ir-def-quality batch 3: the NBSS hop. NBSS is claim-only (no
     // xdp2/kernel/scapy def — the 4-byte session header has no in-repo
     // struct); the claim extracts the nbss layer from the smb.pcap
@@ -486,6 +491,12 @@ fn template_claim_slot<'a>(proto: &str, slot: &'a str) -> &'a str {
         // exact-match — see pdml_name_alias, which already maps the scan
         // side). The claim extracts the real layer directly.
         "IEEE802_11_Beacon" => "wlan.mgt",
+        // FC ELS: tshark dissects the whole ELS payload as ONE `fcels`
+        // layer (the name-table slot `fc.els` names the registry field
+        // prefix, no layer carries it). The claim extracts the real
+        // layer directly — the flat extractor loses the nested
+        // service-parameter subtrees (FLOGI's logi/cls).
+        "FC_ELS_FLOGI" => "fcels",
         _ => slot,
     }
 }
