@@ -192,6 +192,15 @@ const TEMPLATE_IR_TREE_CLAIMS: &[&str] = &[
     "H225", "SIP", "IPFIX", "PGM", "TIPC", "BACnet", "GTP-C", "GTP-U",
     "VXLAN", "Syslog", "IRC", "RTCP", "LISP_Control", "MPLS-OAM",
     "RADIUS_ACCT", "RADIUS_COA",
+    // ir-def-quality batch 2: the IB family — tshark dissects the whole
+    // frame as ONE `infiniband` layer (lrh/bth/deth/aeth fields nested)
+    // while the name-table slots are dotted (`infiniband.aeth`), so the
+    // full-slot extraction finds no layer. The dotted-slot subtree rule
+    // below extracts the base layer's tree and keeps the named subtree.
+    // IB MAD stays unclaimed (its template dissects no infiniband layer
+    // — MAD needs BTH context; P1-missing, the Phase 2 findings class).
+    "IB AETH", "IB AtomicETH", "IB BTH", "IB DETH", "IB ImmDt",
+    "IB RDETH", "IB RETH",
     // HTTP stayed rejected — see the retired-claims note above.
 ];
 
@@ -227,8 +236,29 @@ fn template_pcap_path(proto: &str) -> Option<std::path::PathBuf> {
     None
 }
 
+/// Resolve the canonical spelling of a template-IR claim for a protocol
+/// name in any dialect (the walk's route spellings differ from the
+/// canonical names — "IB_BTH" vs "IB BTH"): the claim lists are
+/// curated in canonical form, so look the caller's spelling up through
+/// the route key.
+fn template_claim_canonical(proto: &str) -> Option<&'static str> {
+    let rk = crate::generator::route_key(proto);
+    TEMPLATE_IR_CLAIMS
+        .iter()
+        .chain(TEMPLATE_IR_TREE_CLAIMS.iter())
+        .find(|p| crate::generator::route_key(p) == rk)
+        .copied()
+}
+
 /// Dissect the protocol's own template capture with tshark and harvest
 /// its layout — the same extraction the `audit --pcap` path performs.
+///
+/// A DOTTED slot addresses a nested subtree of a monolithic layer (the
+/// IB family: one `infiniband` layer holds the whole frame's fields,
+/// the name-table slots are `infiniband.<sub>`): when the full slot
+/// extracts nothing (no layer carries that name), the base layer's
+/// tree is filtered down to the subtree the full slot names and
+/// rebased to the subtree's own start (see [`subtree_pdml`]).
 fn try_template_ir(
     proto: &str,
     slot: &str,
@@ -241,7 +271,20 @@ fn try_template_ir(
             .ok()?;
     let pdml = if TEMPLATE_IR_TREE_CLAIMS.contains(&proto) {
         let packets = extractors::tshark::parse_pdml_tree(&xml).ok()?;
-        extractors::tshark::extract_protocol_from_pdml_tree(&packets, slot)?
+        let direct = extractors::tshark::extract_protocol_from_pdml_tree(&packets, slot);
+        match (slot.split_once('.'), direct) {
+            // dotted slot, no layer of that name: the base layer's
+            // subtree (IB: `infiniband.aeth` → the `infiniband` tree's
+            // aeth fields, rebased to the AETH header's own bytes)
+            (Some((base, _)), None) => {
+                let base = extractors::tshark::extract_protocol_from_pdml_tree(
+                    &packets,
+                    base,
+                )?;
+                subtree_pdml(&base, slot)?
+            }
+            (_, pdml) => pdml?,
+        }
     } else {
         let packets = extractors::tshark::parse_pdml(&xml).ok()?;
         extractors::tshark::extract_protocol_from_pdml(&packets, slot)?
@@ -250,6 +293,53 @@ fn try_template_ir(
     def.name = proto.to_string();
     def.generation_source = Some("tshark-template-claim".to_string());
     Some(def)
+}
+
+/// Filter a monolithic layer's PDML down to one nested subtree and let
+/// `to_protocol_def` rebase — the dotted slot (`infiniband.aeth`)
+/// claims exactly the header it names, not the whole frame tshark
+/// dissected it inside.
+///
+/// The subtree's boundary comes from the base field named exactly the
+/// slot (`infiniband.atomiceth` spans RETH plus its own fields — 28
+/// bytes, wider than the `infiniband.atomiceth.*` leaves' extent); when
+/// there is no such wrapper the slot-prefixed fields' extent is used.
+/// Any base-layer field inside that range is kept — tshark occasionally
+/// names a header byte without the prefix (BTH's reserved byte is plain
+/// `infiniband.reserved`), and dropping it would leave a hole in the
+/// def's tiling. Field positions stay ABSOLUTE here:
+/// `to_protocol_def` makes them relative to `pdml.pos`, which is the
+/// subtree's start (rebase twice and every field collapses to offset
+/// 0).
+fn subtree_pdml(
+    pdml: &extractors::tshark::PdmlProtocol,
+    slot: &str,
+) -> Option<extractors::tshark::PdmlProtocol> {
+    // Wrapper-derived extent first: the tshark tree nests RETH inside
+    // AtomicETH, so the wrapper's own span is the true subtree boundary.
+    let wrapper = pdml
+        .fields
+        .iter()
+        .find(|f| f.size > 0 && f.name == slot)?;
+    let (min_pos, end) = (wrapper.pos, wrapper.pos + wrapper.size);
+    let fields: Vec<extractors::tshark::PdmlField> = pdml
+        .fields
+        .iter()
+        .filter(|f| {
+            f.size > 0 && f.pos >= min_pos && f.pos + f.size <= end
+        })
+        .cloned()
+        .collect();
+    if fields.is_empty() {
+        return None;
+    }
+    Some(extractors::tshark::PdmlProtocol {
+        name: slot.to_string(),
+        show_name: pdml.show_name.clone(),
+        pos: min_pos,
+        size: end.saturating_sub(min_pos),
+        fields,
+    })
 }
 
 /// Per-claim slot overrides for the template path: the PDML layer name to
@@ -444,12 +534,18 @@ pub(crate) fn try_extract(
             // path must not eat it when the layer happens to appear in
             // the shared capture too (VXLAN is in combo.pcap, so the
             // ir-def-quality batch would otherwise never fire).
-            if TEMPLATE_IR_CLAIMS.contains(&proto)
-                || TEMPLATE_IR_TREE_CLAIMS.contains(&proto)
-            {
-                if let Some(slot) = names.as_ref().and_then(|n| n.tshark) {
+            // The claim lists are curated in canonical form, but the
+            // walk may ask under a route spelling ("IB_BTH" vs the
+            // canonical "IB BTH") — resolve through the route key so a
+            // dialect spelling still claims (the def_candidates
+            // dialect-retry only fires when every candidate is empty,
+            // and the xdp2 def is not).
+            if let Some(canon) = template_claim_canonical(proto) {
+                let slot = name_mapping::find_by_canonical(canon)
+                    .and_then(|n| n.tshark);
+                if let Some(slot) = slot {
                     if let Some(def) =
-                        try_template_ir(proto, template_claim_slot(proto, slot), paths)
+                        try_template_ir(canon, template_claim_slot(canon, slot), paths)
                     {
                         return Some(def);
                     }

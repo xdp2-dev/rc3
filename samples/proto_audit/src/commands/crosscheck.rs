@@ -50,6 +50,12 @@ struct FieldAgreement {
     /// p1-only fields beyond the IR def's fixed header (variable parts;
     /// Phase 5 fills these) — explained
     p1_beyond: usize,
+    /// p1-only fields that join a SIBLING P2 layer's field with equal
+    /// bits — tshark dissected one monolithic layer (the whole IB frame
+    /// is one `infiniband` layer) while the native walk parsed per-header
+    /// layers; those fields are the sibling's, not this def's gaps —
+    /// explained, and the agree credit belongs to the sibling's own entry
+    p1_sibling: usize,
     /// p1-only fields inside the fixed header that no P2 field covers —
     /// genuine gaps, they count in the gate denominator
     p1_gap: usize,
@@ -59,6 +65,8 @@ struct FieldAgreement {
     p1_only_examples: Vec<String>,
     /// Up to 8 unexplained p1-only names
     gap_examples: Vec<String>,
+    /// Up to 8 sibling-joined p1-only names
+    sibling_examples: Vec<String>,
 }
 
 impl FieldAgreement {
@@ -82,6 +90,7 @@ impl FieldAgreement {
         self.p2_only += other.p2_only;
         self.p1_review += other.p1_review;
         self.p1_beyond += other.p1_beyond;
+        self.p1_sibling += other.p1_sibling;
         self.p1_gap += other.p1_gap;
         if self.mismatch_examples.len() < 8 {
             self.mismatch_examples
@@ -93,6 +102,10 @@ impl FieldAgreement {
         }
         if self.gap_examples.len() < 8 {
             self.gap_examples.extend(other.gap_examples.iter().cloned());
+        }
+        if self.sibling_examples.len() < 8 {
+            self.sibling_examples
+                .extend(other.sibling_examples.iter().cloned());
         }
     }
 }
@@ -250,12 +263,22 @@ fn pair_layers(p1: &[packet_ir::LayerInstance], p2: &[packet_ir::LayerInstance])
         {
             used_p1[i] = true;
             used_p2[j] = true;
+            // Sibling layers: the record's other P2 layers, for the
+            // monolithic-layer split class (see compare_fields)
+            let siblings: Vec<&packet_ir::LayerInstance> = p2
+                .iter()
+                .enumerate()
+                .filter(|(k, _)| *k != j)
+                .map(|(_, l)| l)
+                .collect();
+            let siblings: Vec<packet_ir::LayerInstance> =
+                siblings.into_iter().cloned().collect();
             layers.push(LayerAgreement {
                 protocol: l2.protocol.clone(),
                 offset: l2.offset_bytes,
                 p1_len: l1.len_bytes,
                 p2_len: l2.len_bytes,
-                fields: compare_fields(l1, l2, None),
+                fields: compare_fields(l1, l2, None, &siblings),
             });
         }
     }
@@ -332,24 +355,64 @@ fn filter_protocol(mut pkt: PacketAgreement, protocol: &str) -> PacketAgreement 
 /// `header_boundary` is the first bit past the last field the P2 def
 /// describes (None when unknown — single-file mode — then beyond-header
 /// fields count as gaps).
+///
+/// `siblings` are the OTHER P2 layers of the same record. tshark often
+/// dissects a frame as ONE monolithic layer (the whole IB frame is one
+/// `infiniband` layer holding lrh/bth/deth/aeth fields) while the
+/// native walk parses it as SEPARATE per-header layers — every sibling
+/// header's fields then land in the paired target layer's P1-only list.
+/// A P1-only field that joins a SIBLING layer's field with equal bits is
+/// that layer's field, not this def's gap: it is counted `p1_sibling`
+/// (excluded from the gate, like re-views/beyond — no agree credit:
+/// the credit belongs to the sibling's own entry). The join is the same
+/// `p1_matches_p2` test the target layer uses — a sibling with garbage
+/// values does NOT earn coverage (the bytes must actually agree).
 fn compare_fields(
     l1: &packet_ir::LayerInstance,
     l2: &packet_ir::LayerInstance,
     header_boundary: Option<u32>,
+    siblings: &[packet_ir::LayerInstance],
 ) -> FieldAgreement {
+    // Field offsets are LAYER-relative on both sides, but the paired
+    // layers do not always share an origin: tshark's monolithic layer
+    // (the whole IB frame is one `infiniband` layer at byte X) pairs
+    // with the native walk's per-header layer (IB BTH at X+4). Convert
+    // everything to record-absolute bits — the join, the re-view
+    // overlap test, the sibling test, and the header-boundary test all
+    // become origin-correct (identical behavior when the origins
+    // coincide, which they do for every non-split layer).
+    let abs = |l: &packet_ir::LayerInstance| -> Vec<packet_ir::FieldValue> {
+        l.fields
+            .iter()
+            .map(|f| packet_ir::FieldValue {
+                name: f.name.clone(),
+                offset_bits: f.offset_bits + (l.offset_bytes as u32) * 8,
+                size_bits: f.size_bits,
+                raw: f.raw.clone(),
+                value: f.value.clone(),
+                show: f.show.clone(),
+            })
+            .collect()
+    };
+    let f1s = abs(l1);
+    let f2s = abs(l2);
+    let sibs: Vec<Vec<packet_ir::FieldValue>> = siblings.iter().map(abs).collect();
+    let boundary_abs =
+        header_boundary.map(|h| h + (l2.offset_bytes as u32) * 8);
+
     let mut a = FieldAgreement {
         p1_total: l1.fields.len(),
         p2_total: l2.fields.len(),
         ..Default::default()
     };
-    let mut used_p2 = vec![false; l2.fields.len()];
-    let mut agreed_p2 = vec![false; l2.fields.len()];
+    let mut used_p2 = vec![false; f2s.len()];
+    let mut agreed_p2 = vec![false; f2s.len()];
 
-    for f1 in &l1.fields {
+    for f1 in &f1s {
         // Best unused join: prefer an equal-bits one
         let mut best: Option<(usize, bool)> = None;
         let mut duplicate_view = false;
-        for (j, f2) in l2.fields.iter().enumerate() {
+        for (j, f2) in f2s.iter().enumerate() {
             if let Some(eq) = p1_matches_p2(f1, f2) {
                 if used_p2[j] {
                     duplicate_view = true;
@@ -372,7 +435,7 @@ fn compare_fields(
                         "{}: p1={} p2={}",
                         f1.name,
                         hex(&f1.raw.0),
-                        hex(&l2.fields[j].raw.0)
+                        hex(&f2s[j].raw.0)
                     ));
                 }
             }
@@ -386,15 +449,26 @@ fn compare_fields(
                 // agreed with another P1 view (tshark blows 1-bit views up
                 // to whole bytes — `ip.flags.rb` shares its byte with the
                 // 3-bit `flags` field P2 agreed on)
-                let covered = l2.fields.iter().zip(&agreed_p2).any(|(f2, ok)| {
+                let covered = f2s.iter().zip(&agreed_p2).any(|(f2, ok)| {
                     *ok && overlaps(f2, f1)
                 });
-                // Explained class 2: beyond what the IR def describes
-                let beyond = header_boundary
+                // Explained class 2: a sibling layer's field joins these
+                // bytes with equal bits (monolithic-layer split — see
+                // the doc comment above)
+                let sibling = sibs.iter().any(|fs| {
+                    fs.iter().any(|f2| p1_matches_p2(f1, f2) == Some(true))
+                });
+                // Explained class 3: beyond what the IR def describes
+                let beyond = boundary_abs
                     .map(|h| f1.offset_bits >= h)
                     .unwrap_or(false);
                 if covered {
                     a.p1_review += 1;
+                } else if sibling {
+                    a.p1_sibling += 1;
+                    if a.sibling_examples.len() < 8 {
+                        a.sibling_examples.push(f1.name.clone());
+                    }
                 } else if beyond {
                     a.p1_beyond += 1;
                 } else {
@@ -503,6 +577,7 @@ struct GoldSummary {
     p1_only: usize,
     p1_review: usize,
     p1_beyond: usize,
+    p1_sibling: usize,
     p1_gap: usize,
     p2_only: usize,
     coverage_pct: f64,
@@ -607,6 +682,7 @@ fn gold_scan_mode(gate: f64, report: Option<&Path>, json_output: bool, paths: &S
         p1_only: 0,
         p1_review: 0,
         p1_beyond: 0,
+        p1_sibling: 0,
         p1_gap: 0,
         p2_only: 0,
         coverage_pct: 0.0,
@@ -629,6 +705,7 @@ fn gold_scan_mode(gate: f64, report: Option<&Path>, json_output: bool, paths: &S
             summary.p1_only += e.fields.p1_only;
             summary.p1_review += e.fields.p1_review;
             summary.p1_beyond += e.fields.p1_beyond;
+            summary.p1_sibling += e.fields.p1_sibling;
             summary.p1_gap += e.fields.p1_gap;
             summary.p2_only += e.fields.p2_only;
             // Name histogram over the unexplained gaps
@@ -753,7 +830,14 @@ fn crosscheck_target(
             .iter()
             .find(|l| generator::route_key(&l.protocol) == key);
         if let (Some(l1), Some(l2)) = (l1, l2) {
-            let f = compare_fields(l1, l2, header_boundary);
+            // Sibling layers: the record's other P2 layers, for the
+            // monolithic-layer split class (see compare_fields)
+            let siblings: Vec<packet_ir::LayerInstance> = p2_layers
+                .iter()
+                .filter(|l| l.protocol != l2.protocol || l.offset_bytes != l2.offset_bytes)
+                .cloned()
+                .collect();
+            let f = compare_fields(l1, l2, header_boundary, &siblings);
             p1_total += f.p1_total;
             fields.add(&f);
         }
@@ -803,7 +887,7 @@ fn render_text(o: &CrosscheckOutput) -> String {
     );
     let _ = writeln!(
         out,
-        "fields: agree {}/{} ({:.1}%)  mismatch {}  p1-only {} (re-views {}, beyond-header {}, gaps {})  p2-only {}",
+        "fields: agree {}/{} ({:.1}%)  mismatch {}  p1-only {} (re-views {}, beyond-header {}, sibling-covered {}, gaps {})  p2-only {}",
         t.agree,
         t.p1_total,
         t.coverage() * 100.0,
@@ -811,6 +895,7 @@ fn render_text(o: &CrosscheckOutput) -> String {
         t.p1_only,
         t.p1_review,
         t.p1_beyond,
+        t.p1_sibling,
         t.p1_gap,
         t.p2_only
     );
@@ -821,7 +906,7 @@ fn render_text(o: &CrosscheckOutput) -> String {
             let f = &l.fields;
             let _ = writeln!(
                 out,
-                "  {:<16} @{:<5} P1 +{}B / P2 +{}B: agree {}/{} (cov {:.0}%) mismatch {} p1-only {} (rev {} beyond {} gap {}) p2-only {}",
+                "  {:<16} @{:<5} P1 +{}B / P2 +{}B: agree {}/{} (cov {:.0}%) mismatch {} p1-only {} (rev {} beyond {} sib {} gap {}) p2-only {}",
                 l.protocol,
                 l.offset,
                 l.p1_len,
@@ -833,6 +918,7 @@ fn render_text(o: &CrosscheckOutput) -> String {
                 f.p1_only,
                 f.p1_review,
                 f.p1_beyond,
+                f.p1_sibling,
                 f.p1_gap,
                 f.p2_only
             );
@@ -874,21 +960,21 @@ fn render_gold_text(s: &GoldSummary) -> String {
     );
     let _ = writeln!(
         out,
-        "compared: {} protocols — agree {}/{} ({:.1}%)  mismatch {}  p1-only {} (re-views {}, beyond-header {})  gaps {}  p2-only {}",
-        s.compared, s.agree, s.p1_total, s.coverage_pct, s.byte_mismatch, s.p1_only, s.p1_review, s.p1_beyond, s.p1_gap, s.p2_only
+        "compared: {} protocols — agree {}/{} ({:.1}%)  mismatch {}  p1-only {} (re-views {}, beyond-header {}, sibling-covered {})  gaps {}  p2-only {}",
+        s.compared, s.agree, s.p1_total, s.coverage_pct, s.byte_mismatch, s.p1_only, s.p1_review, s.p1_beyond, s.p1_sibling, s.p1_gap, s.p2_only
     );
     out.push('\n');
     let _ = writeln!(
         out,
-        "{:<26} {:<20} {:>6} {:>5} {:>6} {:>5} {:>5} {:>5} {:>6}",
-        "protocol", "template", "cov%", "p1", "agree", "mism", "rev", "beyond", "gaps"
+        "{:<26} {:<20} {:>6} {:>5} {:>6} {:>5} {:>5} {:>5} {:>5} {:>6}",
+        "protocol", "template", "cov%", "p1", "agree", "mism", "rev", "beyond", "sib", "gaps"
     );
     let mut entries: Vec<&GoldEntry> = s.entries_detail.iter().collect();
     entries.sort_by(|a, b| a.coverage_pct.partial_cmp(&b.coverage_pct).unwrap());
     for e in entries {
         let _ = writeln!(
             out,
-            "{:<26} {:<20} {:>5.1}% {:>5} {:>6} {:>5} {:>5} {:>5} {:>6}",
+            "{:<26} {:<20} {:>5.1}% {:>5} {:>6} {:>5} {:>5} {:>5} {:>5} {:>6}",
             e.protocol,
             e.template,
             e.coverage_pct,
@@ -897,6 +983,7 @@ fn render_gold_text(s: &GoldSummary) -> String {
             e.fields.byte_mismatch,
             e.fields.p1_review,
             e.fields.p1_beyond,
+            e.fields.p1_sibling,
             e.fields.p1_gap
         );
     }
@@ -995,7 +1082,7 @@ mod tests {
                 mk("src_addr", 96, 32, vec![0x0a, 0, 0, 1]), // p2-only
             ],
         };
-        let a = compare_fields(&l1, &l2, Some(160)); // boundary past every described field
+        let a = compare_fields(&l1, &l2, Some(160), &[]); // boundary past every described field
         assert_eq!(a.p1_total, 6);
         assert_eq!(a.agree, 3);
         assert_eq!(a.byte_mismatch, 0);
@@ -1006,5 +1093,74 @@ mod tests {
         assert_eq!(a.p2_only, 1); // src_addr
         assert_eq!(a.coverage(), 0.75); // 3 / (3 + 0 + 1)
         assert_eq!(a.gap_examples, vec!["ip.analysis.timeout".to_string()]);
+    }
+
+    #[test]
+    fn test_compare_fields_sibling_coverage() {
+        // Monolithic-layer split: tshark dissected one layer holding two
+        // headers' fields; the walk parsed them as two layers. The target
+        // layer's own def describes only its header — the other header's
+        // P1 fields join the SIBLING layer's fields with equal bits, and
+        // must not be charged as gaps (nor credited as agrees).
+        use crate::packet_ir::{FieldValue, LayerInstance};
+        let mk = |name: &str, off: u32, size: u32, raw: Vec<u8>| FieldValue {
+            name: name.into(),
+            offset_bits: off,
+            size_bits: size,
+            raw: crate::packet_ir::HexBytes(raw),
+            value: None,
+            show: None,
+        };
+        let l1 = LayerInstance {
+            protocol: "infiniband".into(),
+            dissector: Some("infiniband".into()),
+            offset_bytes: 0,
+            len_bytes: 8,
+            raw: Default::default(),
+            fields: vec![
+                mk("infiniband.lrh.vl", 0, 8, vec![0x00]),   // sibling's
+                mk("infiniband.bth.opcode", 32, 8, vec![0x0c]), // target's
+                mk("infiniband.bth.p_key", 48, 16, vec![0xff, 0xff]), // target's
+            ],
+        };
+        let l2 = LayerInstance {
+            protocol: "IB BTH".into(),
+            dissector: None,
+            offset_bytes: 4,
+            len_bytes: 4,
+            raw: Default::default(),
+            fields: vec![
+                mk("opcode", 0, 8, vec![0x0c]),
+                mk("p_key", 16, 16, vec![0xff, 0xff]),
+            ],
+        };
+        let sibling = LayerInstance {
+            protocol: "IB LRH".into(),
+            dissector: None,
+            offset_bytes: 0,
+            len_bytes: 4,
+            raw: Default::default(),
+            fields: vec![mk("vl", 0, 8, vec![0x00])],
+        };
+        let a = compare_fields(&l1, &l2, None, &[sibling]);
+        assert_eq!(a.agree, 2);
+        assert_eq!(a.p1_sibling, 1); // lrh.vl joined the sibling, not a gap
+        assert_eq!(a.p1_gap, 0);
+        assert_eq!(a.sibling_examples, vec!["infiniband.lrh.vl".to_string()]);
+        assert_eq!(a.coverage(), 1.0); // 2 / (2 + 0 + 0)
+
+        // A sibling with WRONG bits does not earn coverage: the field
+        // stays a gap (bytes must actually agree)
+        let bad = LayerInstance {
+            protocol: "IB LRH".into(),
+            dissector: None,
+            offset_bytes: 0,
+            len_bytes: 4,
+            raw: Default::default(),
+            fields: vec![mk("vl", 0, 8, vec![0x77])],
+        };
+        let a2 = compare_fields(&l1, &l2, None, &[bad]);
+        assert_eq!(a2.p1_sibling, 0);
+        assert_eq!(a2.p1_gap, 1);
     }
 }
