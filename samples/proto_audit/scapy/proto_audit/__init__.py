@@ -34,7 +34,6 @@ from .daytime import DAYTIME
 from .dcbx import DCBX
 from .diameter_s6a import Diameter_S6a
 from .discard import DISCARD
-from .doh import DoH
 from .eap_aka import EAP_AKA
 from .eap_sim import EAP_SIM
 from .echo import ECHO
@@ -85,8 +84,6 @@ from .ftp import FTP
 from .g8032 import G8032
 from .geneve_opt import GENEVE_OPT
 from .glbp import GLBP
-from .gnmi import gNMI
-from .gnoi import gNOI
 from .goose import GOOSE
 from .gptp import gPTP
 from .gre6 import GRE6
@@ -103,7 +100,6 @@ from .higig2 import HiGig2
 from .http3 import HTTP3
 from .iec_104 import IEC_104
 from .iec_mms import IECMMS
-from .iec_sv import IECSV
 from .ieee802_11_beacon import IEEE802_11_Beacon
 from .ieee802_11_data import IEEE802_11_Data
 from .imap import IMAP
@@ -159,6 +155,7 @@ from .mgcp_ncs import MGCP_NCS
 from .mmrp import MMRP
 from .mongodb import MongoDB
 from .mpls_echo import MPLS_Echo
+from .mpls_oam import MPLSOAM
 from .mpls_pw_eth import MPLS_PW_ETH
 from .mpls_tp import MPLS_TP
 from .mrp import MRP
@@ -257,6 +254,7 @@ from .sflow import sFlowDatagram, sFlowFlowSample, sFlowCountersSample,\
     sFlowEthernetFrame, sFlowExtendedSwitch, sFlowExtendedRouter,\
     sFlowGenericInterfaceCounters, sFlowEthernetCounters, sFlowVlanCounters,\
     sFlowUnknownSample, sFlowUnknownRecord
+from .sixtofour import SixToFour
 from .smtp import SMTP
 from .snmpv3 import SNMPv3
 from .soupbintcp_loginaccepted import SoupBinTCP_LoginAccepted
@@ -368,7 +366,6 @@ __all__ = [
     "DCBX",
     "Diameter_S6a",
     "DISCARD",
-    "DoH",
     "EAP_AKA",
     "EAP_SIM",
     "ECHO",
@@ -423,8 +420,6 @@ __all__ = [
     "G8032",
     "GENEVE_OPT",
     "GLBP",
-    "gNMI",
-    "gNOI",
     "GOOSE",
     "gPTP",
     "GRE6",
@@ -443,7 +438,6 @@ __all__ = [
     "HTTP3",
     "IEC_104",
     "IECMMS",
-    "IECSV",
     "IEEE802_11_Beacon",
     "IEEE802_11_Data",
     "IMAP",
@@ -499,6 +493,7 @@ __all__ = [
     "MMRP",
     "MongoDB",
     "MPLS_Echo",
+    "MPLSOAM",
     "MPLS_PW_ETH",
     "MPLS_TP",
     "MRP",
@@ -617,6 +612,7 @@ __all__ = [
     "sFlowVlanCounters",
     "sFlowUnknownSample",
     "sFlowUnknownRecord",
+    "SixToFour",
     "SMTP",
     "SNMPv3",
     "SoupBinTCP_LoginAccepted",

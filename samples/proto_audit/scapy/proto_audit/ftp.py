@@ -12,6 +12,7 @@ class FTP(Packet):
         BitField("code", 0, 24),
         BitField("_pad0", 0, 8),
         BitField("arg", 0, 240),
+        BitField("_tailpad1", 0, 16),
     ]
     # Sanitized IR field names: ftp.response.code → code, ftp.response.arg → arg
 

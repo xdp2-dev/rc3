@@ -9,33 +9,15 @@ class FCOE_FIP(Packet):
     name = "FCOE_FIP"
     PROTOCOL_NAME = "FCOE_FIP"
     fields_desc = [
-        ByteField("ver", 0),
         ShortField("reserved", 0),
         ShortField("opcode", 0),
         ByteField("reserved_2", 0),
         ByteEnumField("disc_subcode", 0, {}),
         ShortField("dl_len", 0),
         BitField("flags", 0, 16),
-        ByteEnumField("desc_type", 0, {}),
         BitField("descriptors", 0, 384),
-        ByteField("desc_len", 0),
-        ByteField("pri", 0),
-        ByteEnumField("desc_type_2", 0, {}),
-        ByteField("desc_len_2", 0),
-        BitField("mac", 0, 48),
-        ByteEnumField("desc_type_3", 0, {}),
-        ByteField("desc_len_3", 0),
-        LongField("name_", 0),
-        ByteEnumField("desc_type_4", 0, {}),
-        ByteField("desc_len_4", 0),
-        ShortField("vfid", 0),
-        BitField("map", 0, 24),
-        LongField("name__2", 0),
-        ByteEnumField("desc_type_5", 0, {}),
-        ByteField("desc_len_5", 0),
-        IntField("fka", 0),
     ]
-    # Sanitized IR field names: fip.ver → ver, fip.reserved → reserved, fip.opcode → opcode, fip.reserved → reserved_2, fip.disc_subcode → disc_subcode, fip.dl_len → dl_len, fip.flags → flags, fip.desc_type → desc_type, fip.descriptors → descriptors, fip.desc_len → desc_len, fip.pri → pri, fip.desc_type → desc_type_2, fip.desc_len → desc_len_2, fip.mac → mac, fip.desc_type → desc_type_3, fip.desc_len → desc_len_3, fip.name → name_, fip.desc_type → desc_type_4, fip.desc_len → desc_len_4, fip.fab.vfid → vfid, fip.fab.map → map, fip.fab.name → name__2, fip.desc_type → desc_type_5, fip.desc_len → desc_len_5, fip.fka → fka
+    # Sanitized IR field names: fip.reserved → reserved, fip.opcode → opcode, fip.reserved → reserved_2, fip.disc_subcode → disc_subcode, fip.dl_len → dl_len, fip.flags → flags, fip.descriptors → descriptors
 
 
 from scapy.layers.l2 import Ether

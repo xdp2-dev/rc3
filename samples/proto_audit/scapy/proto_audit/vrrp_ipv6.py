@@ -13,12 +13,11 @@ class VRRP_IPv6(Packet):
         ByteField("virt_rtr_id", 0),
         ByteField("prio", 0),
         ByteField("addr_count", 0),
-        ByteField("reserved_mbz", 0),
         ShortField("short_adver_int", 0),
         XShortField("checksum", 0),
         BitField("ipv6_addr", 0, 128),
     ]
-    # Sanitized IR field names: vrrp.typever → typever, vrrp.virt_rtr_id → virt_rtr_id, vrrp.prio → prio, vrrp.addr_count → addr_count, vrrp.reserved_mbz → reserved_mbz, vrrp.short_adver_int → short_adver_int, vrrp.checksum → checksum, vrrp.ipv6_addr → ipv6_addr
+    # Sanitized IR field names: vrrp.typever → typever, vrrp.virt_rtr_id → virt_rtr_id, vrrp.prio → prio, vrrp.addr_count → addr_count, vrrp.short_adver_int → short_adver_int, vrrp.checksum → checksum, vrrp.ipv6_addr → ipv6_addr
 
 
 from scapy.layers.inet6 import IPv6

@@ -12,13 +12,13 @@ class NGAP(Packet):
         BitField("_pad0", 0, 8),
         ByteField("procedureCode", 0),
         ByteField("criticality", 0),
-        BitField("_pad1", 0, 8),
-        BitField("initiatingMessagevalue_element", 0, 168),
+        BitField("_pad1", 0, 32),
         ShortField("id", 0),
         ByteField("criticality_2", 0),
+        BitField("_pad2", 0, 8),
         LongField("ie_field_value_element", 0),
     ]
-    # Sanitized IR field names: ngap.procedureCode → procedureCode, ngap.criticality → criticality, ngap.initiatingMessagevalue_element → initiatingMessagevalue_element, ngap.id → id, ngap.criticality → criticality_2, ngap.ie_field_value_element → ie_field_value_element
+    # Sanitized IR field names: ngap.procedureCode → procedureCode, ngap.criticality → criticality, ngap.id → id, ngap.criticality → criticality_2, ngap.ie_field_value_element → ie_field_value_element
 
 
 from scapy.layers.sctp import SCTP

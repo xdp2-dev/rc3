@@ -585,7 +585,41 @@ via name-mapping fallback anchors on the old UDP:5004 routes; the
 walks now chain five layers through RTP (the claim defs themselves ride
 below the 0-field fallback in the walk's candidate sort — template
 claims serve validate/modules, walks anchor by name, the same split
-as the fifth leg's EAP_AKA/EAP_SIM). The remaining 13 are slot-less
+as the fifth leg's EAP_AKA/EAP_SIM).
+
+**Batch-1 fallout repair (claims-batch1 + the trio, merged).** The
+batch-1 tree claims shipped with a latent extractor defect: the tree
+collector kept named wrappers with real spans *beside* their children
+(RADIUS's `radius.avp` tiled exactly by avp.type/.length/.value; H225's
+`H323_UserInformation`; SIP's `Request-Line`; IRC's `irc.request`), so
+the module's sequential packing shifted every later field and the def
+fields straddled module boundaries — crossgen/build went red for 5 of
+the 17 claims (the other 12 shipped wrapper-free trees). Three
+extractor rules now make a tree claim's def module-round-trip-safe:
+(a) a named wrapper whose span overlaps any recorded descendant drops
+(the children carry the layout; size-0 wrappers like S1AP's
+`protocolIEs` never overlap and stay), (b) a field strictly contained
+in another collected field's span drops — the e212 re-encoded views
+`mcc`/`mnc` inside `s1ap.pLMNidentity` would shift the packing the
+same way (S1AP's own wrappers previously absorbed them as covered
+splits; with the wrappers gone the container carries the bytes), and
+(c) the claim def declares the fields' byte-aligned extent, not the
+layer's size — H225's trailing PER pad byte, SIP's header text and
+IRC's request tail made the build gate's serializer pack longer than
+the module builds. Batch 2 (#58) independently fixed the same
+straddle from the GENERATOR side (offset-order emission,
+widest-field-wins, re-view skip, tail pads to min_header — wrappers
+swallow their leaves); this repair is the def-side half and the two
+compose: wrapper-free defs emit leaf-for-leaf, and every other
+def rides batch 2's emission. The package regen (batch 2 shipped
+without one — its pkg gate was red) drops the retired claims' modules
+(`doh`/`gnmi`/`gnoi`/`iec_sv`), adds `mpls_oam` and `sixtofour`, and
+re-emits the batch-2 offset-order classes: package → **324 of 339**
+(no-IR **15** — the four retired-with-cause protocols are slot-less
+again), cross-gen held **538** and build **533** (the batch-2
+ratchets), stack 200 → **201**, round-trip **562/565 held** with 0
+regressions, and all 29 tree claims re-validate on the merged tree.
+The remaining no-IR set is slot-less
 in every source the repo owns — they exist only as Wireshark C
 dissectors, so their paths are the Lua/ASN.1 extractors or hand-
 written layers.
