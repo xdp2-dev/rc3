@@ -212,7 +212,9 @@ those increments delivered ByteExact *fits* (the def parses the bytes)
 rather than P1-shaped field vocabularies (every tshark field named and
 ranged). The 95% acceptance target is the follow-up backlog's IR-def-quality
 workstream; the report — per-protocol rows, gap-name histogram — is the
-queue. Run-to-run note: repeated scans of the same tree wobble the agree
+queue, planned in [ir-def-quality-plan.md](ir-def-quality-plan.md)
+(taxonomy, claim batches, vendored specs, worst-first def enrichment).
+Run-to-run note: repeated scans of the same tree wobble the agree
 count by ±~10 field values and the compared set by ±2 protocols (916–937
 agree / 276–279 compared across eight runs; single-file scans of the same
 protocols are stable — root cause not yet isolated) — the numbers above are
