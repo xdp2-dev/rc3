@@ -147,11 +147,15 @@ pub fn generate_scapy(proto: &ProtocolDef) -> String {
     // become an explicit pad BitField or every later field shifts left.
     // Fields iterate in OFFSET order (the IR keeps document order, and a
     // dissection tree is not always offset-sorted — SIP's `msg_hdr` block
-    // precedes its leaves); a field whose range starts before the cursor
-    // (overlap — a covering view that survived the def conversion) would
-    // double-emit its bytes, so it is skipped: the byte-exact build
-    // compares against the pcap serializer, which places fields at their
-    // offsets and would simply overwrite them in document order anyway.
+    // precedes its leaves); a field whose range an earlier field already
+    // fully covers is skipped — that swallows tshark's display groupings
+    // (SIP's `Request-Line` over Method+r-uri+…, S1AP's ASN.1
+    // `ProtocolIE_Field_element` over its members) into their wrapper,
+    // which keeps the chain extent-faithful: the pcap serializer places
+    // fields at their offsets and the build compares the same bytes, so
+    // a wrapper + skipped leaves builds exactly the wrapper's extent
+    // (SIP 273+2 bytes; pre-sort the def-order chain re-emitted the
+    // leaves after the wrapper and built 70 bytes against 26).
     let mut cursor: u32 = 0;
     let mut pad_no: u32 = 0;
     let mut seen_names: std::collections::HashSet<String> = std::collections::HashSet::new();
@@ -160,10 +164,23 @@ pub fn generate_scapy(proto: &ProtocolDef) -> String {
         .iter()
         .filter(|f| f.offset_bits < prefix_end)
         .collect();
-    sorted_fields.sort_by_key(|f| f.offset_bits);
+    // Offset ascending, size DESCENDING on ties, stable: the WIDEST
+    // field at an offset owns it. A smaller size tiebreak would let a
+    // cosmetic sub-view win the cursor race and swallow the real field —
+    // SixToFour's def carries ipv6.src (128 bits) and tshark's 2-byte
+    // `src_addr_space` view at the same offset; largest-first emits
+    // ipv6.src and the view is skipped as a re-view. The same rule
+    // prefers a display wrapper over its leaves (SIP's Request-Line
+    // over Method), which the cursor rule then relies on to swallow
+    // the leaves into their wrapper.
+    sorted_fields.sort_by_key(|f| (f.offset_bits, std::cmp::Reverse(f.size_bits)));
     for field in sorted_fields {
-        if field.offset_bits + field.size_bits <= cursor {
-            continue; // fully covered by an earlier field
+        if field.offset_bits < cursor {
+            // starts inside already-built bytes — a re-view (display
+            // grouping whose leaf won the offset race, or a duplicate);
+            // emitting it would re-consume its whole size against the
+            // chain (SIP: Method wins [0:48], Request-Line re-views it)
+            continue;
         }
         if field.offset_bits > cursor {
             let gap = field.offset_bits - cursor;

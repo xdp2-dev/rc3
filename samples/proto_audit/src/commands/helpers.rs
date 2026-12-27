@@ -333,47 +333,9 @@ fn try_template_ir(
     } else {
         extractors::tshark::to_protocol_def(&pdml)
     };
-    // Drop COVERING VIEWS — fields whose range strictly contains two or
-    // more other fields (tshark's display groupings: SIP's
-    // `Request-Line` covers Method+r-uri+…, `msg_hdr` covers the header
-    // block). The scapy builder concatenates field sizes, so a def
-    // carrying them builds sum-of-sizes bytes against the record's
-    // extent (SIP: 753 vs 275) — the leaves tile the extent, and the
-    // P1 covering field still joins as a covered split (deferred
-    // classification: it overlaps the agreed leaves). A container of
-    // exactly ONE field stays (single-wrapper parents are layout, not
-    // grouping).
-    drop_covering_views(&mut def.fields);
     def.name = proto.to_string();
     def.generation_source = Some("tshark-template-claim".to_string());
     Some(def)
-}
-
-/// Remove fields whose [offset, offset+size) strictly contains the
-/// ranges of two or more other fields (see `try_template_ir`).
-fn drop_covering_views(fields: &mut Vec<ir::FieldDef>) {
-    let keep: Vec<bool> = fields
-        .iter()
-        .map(|f| {
-            let end = f.offset_bits as usize + f.size_bits as usize;
-            let inside = fields
-                .iter()
-                .filter(|g| {
-                    g.size_bits > 0
-                        && g.size_bits < f.size_bits
-                        && (g.offset_bits as usize) >= f.offset_bits as usize
-                        && (g.offset_bits as usize + g.size_bits as usize) <= end
-                })
-                .count();
-            inside < 2
-        })
-        .collect();
-    let mut i = 0;
-    fields.retain(|_| {
-        let k = keep[i];
-        i += 1;
-        k
-    });
 }
 
 /// Filter a monolithic layer's PDML down to one nested subtree and let
