@@ -1,192 +1,192 @@
 {
   "ACME": {
-    "validation_tier": "Bronze",
-    "fields_agree": 2,
-    "total_fields": 2,
-    "fields_mismatch": 0,
-    "timestamp": "1798342231"
+    "validation_tier": "Gold",
+    "fields_agree": 1,
+    "total_fields": 4,
+    "fields_mismatch": 3,
+    "timestamp": "1798373093"
   },
   "AH": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 7,
     "fields_mismatch": 0,
-    "timestamp": "1798342233"
+    "timestamp": "1798373095"
   },
   "AIS": {
-    "validation_tier": "Bronze",
-    "fields_agree": 16,
-    "total_fields": 16,
-    "fields_mismatch": 0,
-    "timestamp": "1798342234"
+    "validation_tier": "Gold",
+    "fields_agree": 0,
+    "total_fields": 30,
+    "fields_mismatch": 30,
+    "timestamp": "1798373095"
   },
   "AMQP": {
     "validation_tier": "Gold",
     "fields_agree": 5,
     "total_fields": 5,
     "fields_mismatch": 0,
-    "timestamp": "1798342234"
+    "timestamp": "1798373096"
   },
   "AMT": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 1,
     "fields_mismatch": 0,
-    "timestamp": "1798342235"
+    "timestamp": "1798373096"
   },
   "ARP": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 9,
     "fields_mismatch": 0,
-    "timestamp": "1798342236"
+    "timestamp": "1798373098"
   },
   "ASTERIX": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342237"
+    "timestamp": "1798373098"
   },
   "ATA_D2H_FIS": {
-    "validation_tier": "Bronze",
-    "fields_agree": 17,
+    "validation_tier": "Gold",
+    "fields_agree": 12,
     "total_fields": 17,
     "fields_mismatch": 0,
-    "timestamp": "1798342237"
+    "timestamp": "1798373099"
   },
   "ATA_H2D_FIS": {
-    "validation_tier": "Bronze",
-    "fields_agree": 17,
+    "validation_tier": "Gold",
+    "fields_agree": 13,
     "total_fields": 17,
     "fields_mismatch": 0,
-    "timestamp": "1798342238"
+    "timestamp": "1798373099"
   },
   "ATM": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 5,
     "fields_mismatch": 0,
-    "timestamp": "1798342239"
+    "timestamp": "1798373101"
   },
   "AVTP": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 5,
     "fields_mismatch": 0,
-    "timestamp": "1798342241"
+    "timestamp": "1798373103"
   },
   "AYIYA": {
     "validation_tier": "Gold",
     "fields_agree": 6,
     "total_fields": 6,
     "fields_mismatch": 0,
-    "timestamp": "1798342242"
+    "timestamp": "1798373103"
   },
   "AoE": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 12,
     "fields_mismatch": 3,
-    "timestamp": "1798342245"
+    "timestamp": "1798373107"
   },
   "AppleTalk": {
     "validation_tier": "Gold",
     "fields_agree": 8,
     "total_fields": 12,
     "fields_mismatch": 4,
-    "timestamp": "1798342247"
+    "timestamp": "1798373109"
   },
   "BACnet": {
     "validation_tier": "Gold",
     "fields_agree": 5,
     "total_fields": 5,
     "fields_mismatch": 0,
-    "timestamp": "1798342251"
+    "timestamp": "1798373113"
   },
   "BATMAN": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 10,
     "fields_mismatch": 0,
-    "timestamp": "1798342253"
+    "timestamp": "1798373115"
   },
   "BFD": {
     "validation_tier": "Gold",
     "fields_agree": 7,
     "total_fields": 18,
     "fields_mismatch": 11,
-    "timestamp": "1798342256"
+    "timestamp": "1798373118"
   },
   "BGP": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 8,
     "fields_mismatch": 0,
-    "timestamp": "1798342260"
+    "timestamp": "1798373122"
   },
   "BLE_LL": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 3,
     "fields_mismatch": 2,
-    "timestamp": "1798342264"
+    "timestamp": "1798373125"
   },
   "BMP": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342264"
+    "timestamp": "1798373126"
   },
   "BSSGP": {
     "validation_tier": "Gold",
     "fields_agree": 7,
     "total_fields": 7,
     "fields_mismatch": 0,
-    "timestamp": "1798342265"
+    "timestamp": "1798373126"
   },
   "BT ATT": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 4,
     "fields_mismatch": 0,
-    "timestamp": "1798342268"
+    "timestamp": "1798373130"
   },
   "BT AVDTP": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 1,
     "fields_mismatch": 0,
-    "timestamp": "1798342272"
+    "timestamp": "1798373133"
   },
   "BT BNEP": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342275"
+    "timestamp": "1798373135"
   },
   "BT RFCOMM": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342277"
+    "timestamp": "1798373137"
   },
   "BT SDP": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342281"
+    "timestamp": "1798373141"
   },
   "BT SMP": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 7,
     "fields_mismatch": 0,
-    "timestamp": "1798342283"
+    "timestamp": "1798373143"
   },
   "BT_ATT": {
     "validation_tier": "Gold",
@@ -235,7 +235,7 @@
     "fields_agree": 4,
     "total_fields": 4,
     "fields_mismatch": 0,
-    "timestamp": "1798342284"
+    "timestamp": "1798373143"
   },
   "CAN": {
     "validation_tier": "Gold",
@@ -256,21 +256,21 @@
     "fields_agree": 5,
     "total_fields": 5,
     "fields_mismatch": 0,
-    "timestamp": "1798342284"
+    "timestamp": "1798373144"
   },
   "CAN_OBD2": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 7,
     "fields_mismatch": 3,
-    "timestamp": "1798342285"
+    "timestamp": "1798373144"
   },
   "CAN_TP": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 6,
     "fields_mismatch": 2,
-    "timestamp": "1798342285"
+    "timestamp": "1798373144"
   },
   "CAN_XL": {
     "validation_tier": "Gold",
@@ -284,315 +284,315 @@
     "fields_agree": 2,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342287"
+    "timestamp": "1798373146"
   },
   "CARP": {
     "validation_tier": "Gold",
     "fields_agree": 5,
     "total_fields": 13,
     "fields_mismatch": 5,
-    "timestamp": "1798342289"
+    "timestamp": "1798373148"
   },
   "CDP": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 6,
     "fields_mismatch": 0,
-    "timestamp": "1798342293"
+    "timestamp": "1798373152"
   },
   "CFLOW": {
     "validation_tier": "Gold",
     "fields_agree": 6,
     "total_fields": 6,
     "fields_mismatch": 0,
-    "timestamp": "1798342294"
+    "timestamp": "1798373152"
   },
   "CFM": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 5,
     "fields_mismatch": 3,
-    "timestamp": "1798342296"
+    "timestamp": "1798373154"
   },
   "CHARGEN": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 1,
     "fields_mismatch": 0,
-    "timestamp": "1798342296"
+    "timestamp": "1798373154"
   },
   "CIFS": {
     "validation_tier": "Gold",
     "fields_agree": 13,
     "total_fields": 33,
     "fields_mismatch": 4,
-    "timestamp": "1798342297"
+    "timestamp": "1798373155"
   },
   "CIP": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342300"
+    "timestamp": "1798373157"
   },
   "CMP": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342300"
+    "timestamp": "1798373158"
   },
   "CNP": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 12,
     "fields_mismatch": 12,
-    "timestamp": "1798342300"
+    "timestamp": "1798373158"
   },
   "COPS": {
     "validation_tier": "Gold",
     "fields_agree": 5,
     "total_fields": 5,
     "fields_mismatch": 0,
-    "timestamp": "1798342301"
+    "timestamp": "1798373158"
   },
   "Cassandra": {
     "validation_tier": "Gold",
     "fields_agree": 9,
     "total_fields": 9,
     "fields_mismatch": 0,
-    "timestamp": "1798342301"
+    "timestamp": "1798373158"
   },
   "CoAP": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 11,
     "fields_mismatch": 9,
-    "timestamp": "1798342305"
+    "timestamp": "1798373162"
   },
   "Collectd": {
     "validation_tier": "Gold",
     "fields_agree": 9,
     "total_fields": 9,
     "fields_mismatch": 0,
-    "timestamp": "1798342306"
+    "timestamp": "1798373162"
   },
   "DAYTIME": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 1,
     "fields_mismatch": 0,
-    "timestamp": "1798342306"
+    "timestamp": "1798373163"
   },
   "DCBX": {
     "validation_tier": "Gold",
     "fields_agree": 10,
     "total_fields": 10,
     "fields_mismatch": 0,
-    "timestamp": "1798342306"
+    "timestamp": "1798373163"
   },
   "DCCP": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 14,
     "fields_mismatch": 10,
-    "timestamp": "1798342308"
+    "timestamp": "1798373165"
   },
   "DHCP": {
     "validation_tier": "Gold",
     "fields_agree": 6,
     "total_fields": 24,
     "fields_mismatch": 4,
-    "timestamp": "1798342310"
+    "timestamp": "1798373167"
   },
   "DHCP_Option": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 22,
     "fields_mismatch": 3,
-    "timestamp": "1798342314"
+    "timestamp": "1798373170"
   },
   "DHCPv6": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 9,
     "fields_mismatch": 6,
-    "timestamp": "1798342318"
+    "timestamp": "1798373174"
   },
   "DHCPv6_Option": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 5,
     "fields_mismatch": 4,
-    "timestamp": "1798342323"
+    "timestamp": "1798373178"
   },
   "DISCARD": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 1,
     "fields_mismatch": 0,
-    "timestamp": "1798342323"
+    "timestamp": "1798373178"
   },
   "DNP3": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 6,
     "fields_mismatch": 0,
-    "timestamp": "1798342326"
+    "timestamp": "1798373180"
   },
   "DNS": {
     "validation_tier": "Gold",
     "fields_agree": 5,
     "total_fields": 25,
     "fields_mismatch": 18,
-    "timestamp": "1798342330"
+    "timestamp": "1798373183"
   },
   "DNS_TCP": {
     "validation_tier": "Gold",
     "fields_agree": 7,
     "total_fields": 7,
     "fields_mismatch": 0,
-    "timestamp": "1798342330"
+    "timestamp": "1798373184"
   },
   "DSA": {
-    "validation_tier": "Bronze",
+    "validation_tier": "Gold",
     "fields_agree": 2,
-    "total_fields": 2,
-    "fields_mismatch": 0,
-    "timestamp": "1798342332"
+    "total_fields": 4,
+    "fields_mismatch": 2,
+    "timestamp": "1798373186"
   },
   "DTLS": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 6,
     "fields_mismatch": 6,
-    "timestamp": "1798342336"
+    "timestamp": "1798373189"
   },
   "DTLS_13": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 0,
     "fields_mismatch": 0,
-    "timestamp": "1798342337"
+    "timestamp": "1798373190"
   },
   "Diameter": {
     "validation_tier": "Gold",
     "fields_agree": 6,
     "total_fields": 17,
     "fields_mismatch": 10,
-    "timestamp": "1798342339"
+    "timestamp": "1798373192"
   },
   "Diameter_S6a": {
     "validation_tier": "Gold",
     "fields_agree": 7,
     "total_fields": 7,
     "fields_mismatch": 0,
-    "timestamp": "1798342339"
+    "timestamp": "1798373192"
   },
   "DoH": {
     "validation_tier": "Gold",
     "fields_agree": 9,
     "total_fields": 9,
     "fields_mismatch": 0,
-    "timestamp": "1798342340"
+    "timestamp": "1798373192"
   },
   "DoIP": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 4,
     "fields_mismatch": 0,
-    "timestamp": "1798342340"
+    "timestamp": "1798373193"
   },
   "DoT": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 0,
     "fields_mismatch": 0,
-    "timestamp": "1798342340"
+    "timestamp": "1798373193"
   },
   "EAP": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 7,
     "fields_mismatch": 0,
-    "timestamp": "1798342344"
+    "timestamp": "1798373197"
   },
   "EAPOL": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342346"
+    "timestamp": "1798373199"
   },
   "EAP_AKA": {
     "validation_tier": "Gold",
     "fields_agree": 9,
     "total_fields": 9,
     "fields_mismatch": 0,
-    "timestamp": "1798342347"
+    "timestamp": "1798373199"
   },
   "EAP_PEAP": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 12,
     "fields_mismatch": 6,
-    "timestamp": "1798342351"
+    "timestamp": "1798373202"
   },
   "EAP_SIM": {
     "validation_tier": "Gold",
     "fields_agree": 7,
     "total_fields": 7,
     "fields_mismatch": 0,
-    "timestamp": "1798342351"
+    "timestamp": "1798373203"
   },
   "EAP_TLS": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 11,
     "fields_mismatch": 5,
-    "timestamp": "1798342355"
+    "timestamp": "1798373206"
   },
   "EAP_TTLS": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 12,
     "fields_mismatch": 6,
-    "timestamp": "1798342359"
+    "timestamp": "1798373210"
   },
   "ECHO": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 1,
     "fields_mismatch": 0,
-    "timestamp": "1798342359"
+    "timestamp": "1798373210"
   },
   "EDSA": {
-    "validation_tier": "Bronze",
-    "fields_agree": 4,
-    "total_fields": 4,
-    "fields_mismatch": 0,
-    "timestamp": "1798342361"
+    "validation_tier": "Gold",
+    "fields_agree": 2,
+    "total_fields": 6,
+    "fields_mismatch": 2,
+    "timestamp": "1798373212"
   },
   "EIGRP": {
     "validation_tier": "Gold",
     "fields_agree": 6,
     "total_fields": 10,
     "fields_mismatch": 3,
-    "timestamp": "1798342365"
+    "timestamp": "1798373216"
   },
   "ELMI": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 4,
     "fields_mismatch": 0,
-    "timestamp": "1798342365"
+    "timestamp": "1798373216"
   },
   "ENIP": {
     "validation_tier": "Gold",
     "fields_agree": 5,
     "total_fields": 8,
     "fields_mismatch": 3,
-    "timestamp": "1798342367"
+    "timestamp": "1798373218"
   },
   "EOBI_TradeReport": {
     "validation_tier": "Bronze",
@@ -634,70 +634,70 @@
     "fields_agree": 0,
     "total_fields": 11,
     "fields_mismatch": 11,
-    "timestamp": "1798342369"
+    "timestamp": "1798373220"
   },
   "ERSPAN_V3": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 15,
     "fields_mismatch": 3,
-    "timestamp": "1798342370"
+    "timestamp": "1798373220"
   },
   "ESP": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342372"
+    "timestamp": "1798373222"
   },
   "ESP_NULL": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342373"
+    "timestamp": "1798373223"
   },
   "EST": {
-    "validation_tier": "Bronze",
-    "fields_agree": 7,
-    "total_fields": 7,
-    "fields_mismatch": 0,
-    "timestamp": "1798342373"
+    "validation_tier": "Gold",
+    "fields_agree": 6,
+    "total_fields": 9,
+    "fields_mismatch": 3,
+    "timestamp": "1798373223"
   },
   "Elasticsearch": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 0,
     "fields_mismatch": 0,
-    "timestamp": "1798342373"
+    "timestamp": "1798373223"
   },
   "EtherCAT": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 4,
     "fields_mismatch": 4,
-    "timestamp": "1798342377"
+    "timestamp": "1798373227"
   },
   "EtherIP": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 3,
     "fields_mismatch": 3,
-    "timestamp": "1798342377"
+    "timestamp": "1798373227"
   },
   "EtherNet_IP": {
     "validation_tier": "Gold",
     "fields_agree": 6,
     "total_fields": 6,
     "fields_mismatch": 0,
-    "timestamp": "1798342378"
+    "timestamp": "1798373228"
   },
   "EtherType_TSN": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342378"
+    "timestamp": "1798373228"
   },
   "Ethernet": {
     "validation_tier": "Gold",
@@ -718,133 +718,133 @@
     "fields_agree": 2,
     "total_fields": 8,
     "fields_mismatch": 3,
-    "timestamp": "1798342382"
+    "timestamp": "1798373231"
   },
   "FCOE_FIP": {
     "validation_tier": "Gold",
     "fields_agree": 25,
     "total_fields": 25,
     "fields_mismatch": 0,
-    "timestamp": "1798342382"
+    "timestamp": "1798373232"
   },
   "FCP": {
     "validation_tier": "Gold",
     "fields_agree": 6,
     "total_fields": 9,
     "fields_mismatch": 0,
-    "timestamp": "1798342383"
+    "timestamp": "1798373232"
   },
   "FCP_CMND": {
     "validation_tier": "Gold",
     "fields_agree": 5,
     "total_fields": 8,
     "fields_mismatch": 2,
-    "timestamp": "1798342383"
+    "timestamp": "1798373232"
   },
   "FCP_RSP": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 4,
     "fields_mismatch": 0,
-    "timestamp": "1798342383"
+    "timestamp": "1798373233"
   },
   "FCP_RSP_EXT": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 6,
     "fields_mismatch": 4,
-    "timestamp": "1798342383"
+    "timestamp": "1798373233"
   },
   "FCP_SRR": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 7,
     "fields_mismatch": 0,
-    "timestamp": "1798342383"
+    "timestamp": "1798373233"
   },
   "FCP_TXRDY": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342384"
+    "timestamp": "1798373233"
   },
   "FC_CT_HDR": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 12,
     "fields_mismatch": 0,
-    "timestamp": "1798342384"
+    "timestamp": "1798373234"
   },
   "FC_ELS_ADISC": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 8,
     "fields_mismatch": 0,
-    "timestamp": "1798342384"
+    "timestamp": "1798373234"
   },
   "FC_ELS_FLOGI": {
     "validation_tier": "Gold",
     "fields_agree": 7,
     "total_fields": 20,
     "fields_mismatch": 9,
-    "timestamp": "1798342384"
+    "timestamp": "1798373234"
   },
   "FC_ELS_LOGO": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 5,
     "fields_mismatch": 0,
-    "timestamp": "1798342385"
+    "timestamp": "1798373234"
   },
   "FC_ELS_LS_ACC": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342385"
+    "timestamp": "1798373234"
   },
   "FC_ELS_LS_RJT": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 5,
     "fields_mismatch": 0,
-    "timestamp": "1798342385"
+    "timestamp": "1798373235"
   },
   "FC_ELS_PRLI": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342385"
+    "timestamp": "1798373235"
   },
   "FC_ELS_RSCN": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342385"
+    "timestamp": "1798373235"
   },
   "FC_ELS_SCR": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342385"
+    "timestamp": "1798373235"
   },
   "FC_NS_GID_FT": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 8,
     "fields_mismatch": 4,
-    "timestamp": "1798342386"
+    "timestamp": "1798373235"
   },
   "FC_NS_GPN_FT_Rsp": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 7,
     "fields_mismatch": 4,
-    "timestamp": "1798342386"
+    "timestamp": "1798373235"
   },
   "FCoE": {
     "validation_tier": "Gold",
@@ -858,161 +858,161 @@
     "fields_agree": 9,
     "total_fields": 33,
     "fields_mismatch": 16,
-    "timestamp": "1798342386"
+    "timestamp": "1798373236"
   },
   "FDDI": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 7,
     "fields_mismatch": 5,
-    "timestamp": "1798342386"
+    "timestamp": "1798373236"
   },
   "FINGER": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 1,
     "fields_mismatch": 0,
-    "timestamp": "1798342387"
+    "timestamp": "1798373236"
   },
   "FIP": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 9,
     "fields_mismatch": 2,
-    "timestamp": "1798342389"
+    "timestamp": "1798373238"
   },
   "FTP": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 3,
     "fields_mismatch": 2,
-    "timestamp": "1798342389"
+    "timestamp": "1798373239"
   },
   "Falcon-Base-ACK": {
-    "validation_tier": "Bronze",
-    "fields_agree": 20,
-    "total_fields": 20,
-    "fields_mismatch": 0,
-    "timestamp": "1798342390"
+    "validation_tier": "Gold",
+    "fields_agree": 6,
+    "total_fields": 28,
+    "fields_mismatch": 20,
+    "timestamp": "1798373239"
   },
   "Falcon-Base-Hdr": {
-    "validation_tier": "Bronze",
-    "fields_agree": 11,
-    "total_fields": 11,
-    "fields_mismatch": 0,
-    "timestamp": "1798342390"
+    "validation_tier": "Gold",
+    "fields_agree": 4,
+    "total_fields": 13,
+    "fields_mismatch": 7,
+    "timestamp": "1798373239"
   },
   "Falcon-Ext-ACK": {
-    "validation_tier": "Bronze",
-    "fields_agree": 23,
-    "total_fields": 23,
-    "fields_mismatch": 0,
-    "timestamp": "1798342390"
+    "validation_tier": "Gold",
+    "fields_agree": 9,
+    "total_fields": 31,
+    "fields_mismatch": 20,
+    "timestamp": "1798373240"
   },
   "Falcon-NACK": {
-    "validation_tier": "Bronze",
-    "fields_agree": 26,
-    "total_fields": 26,
-    "fields_mismatch": 0,
-    "timestamp": "1798342391"
+    "validation_tier": "Gold",
+    "fields_agree": 9,
+    "total_fields": 36,
+    "fields_mismatch": 25,
+    "timestamp": "1798373240"
   },
   "Falcon-Packet-Type-OV": {
-    "validation_tier": "Bronze",
-    "fields_agree": 6,
-    "total_fields": 6,
-    "fields_mismatch": 0,
-    "timestamp": "1798342391"
+    "validation_tier": "Gold",
+    "fields_agree": 0,
+    "total_fields": 9,
+    "fields_mismatch": 8,
+    "timestamp": "1798373240"
   },
   "Falcon-Pull-Data": {
-    "validation_tier": "Bronze",
-    "fields_agree": 11,
-    "total_fields": 11,
-    "fields_mismatch": 0,
-    "timestamp": "1798342392"
+    "validation_tier": "Gold",
+    "fields_agree": 6,
+    "total_fields": 13,
+    "fields_mismatch": 7,
+    "timestamp": "1798373241"
   },
   "Falcon-Pull-Request": {
-    "validation_tier": "Bronze",
-    "fields_agree": 14,
-    "total_fields": 14,
-    "fields_mismatch": 0,
-    "timestamp": "1798342392"
+    "validation_tier": "Gold",
+    "fields_agree": 9,
+    "total_fields": 16,
+    "fields_mismatch": 7,
+    "timestamp": "1798373241"
   },
   "Falcon-Push-Data": {
-    "validation_tier": "Bronze",
-    "fields_agree": 13,
-    "total_fields": 13,
-    "fields_mismatch": 0,
-    "timestamp": "1798342392"
+    "validation_tier": "Gold",
+    "fields_agree": 8,
+    "total_fields": 15,
+    "fields_mismatch": 7,
+    "timestamp": "1798373241"
   },
   "Falcon-Resync": {
-    "validation_tier": "Bronze",
-    "fields_agree": 16,
-    "total_fields": 16,
-    "fields_mismatch": 0,
-    "timestamp": "1798342393"
+    "validation_tier": "Gold",
+    "fields_agree": 9,
+    "total_fields": 19,
+    "fields_mismatch": 10,
+    "timestamp": "1798373242"
   },
   "Falcon-Version-OV": {
-    "validation_tier": "Bronze",
-    "fields_agree": 2,
-    "total_fields": 2,
-    "fields_mismatch": 0,
-    "timestamp": "1798342393"
+    "validation_tier": "Gold",
+    "fields_agree": 0,
+    "total_fields": 3,
+    "fields_mismatch": 3,
+    "timestamp": "1798373242"
   },
   "G8032": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342393"
+    "timestamp": "1798373242"
   },
   "GENEVE_OPT": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 14,
     "fields_mismatch": 14,
-    "timestamp": "1798342395"
+    "timestamp": "1798373244"
   },
   "GLBP": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 5,
     "fields_mismatch": 0,
-    "timestamp": "1798342396"
+    "timestamp": "1798373245"
   },
   "GOOSE": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 22,
     "fields_mismatch": 10,
-    "timestamp": "1798342396"
+    "timestamp": "1798373245"
   },
   "GRE": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 14,
     "fields_mismatch": 9,
-    "timestamp": "1798342398"
+    "timestamp": "1798373247"
   },
   "GRE-PPTP": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 15,
     "fields_mismatch": 10,
-    "timestamp": "1798342402"
+    "timestamp": "1798373251"
   },
   "GRE6": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342402"
+    "timestamp": "1798373251"
   },
   "GRE_Cisco": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 7,
     "fields_mismatch": 3,
-    "timestamp": "1798342403"
+    "timestamp": "1798373251"
   },
   "GRE_PPTP": {
     "validation_tier": "Gold",
@@ -1026,21 +1026,21 @@
     "fields_agree": 0,
     "total_fields": 24,
     "fields_mismatch": 6,
-    "timestamp": "1798342403"
+    "timestamp": "1798373252"
   },
   "GTP-C": {
     "validation_tier": "Gold",
-    "fields_agree": 2,
-    "total_fields": 15,
-    "fields_mismatch": 10,
-    "timestamp": "1798342407"
+    "fields_agree": 5,
+    "total_fields": 5,
+    "fields_mismatch": 0,
+    "timestamp": "1798373255"
   },
   "GTP-U": {
     "validation_tier": "Gold",
-    "fields_agree": 2,
-    "total_fields": 13,
-    "fields_mismatch": 7,
-    "timestamp": "1798342411"
+    "fields_agree": 4,
+    "total_fields": 4,
+    "fields_mismatch": 0,
+    "timestamp": "1798373259"
   },
   "GTP_C": {
     "validation_tier": "Gold",
@@ -1054,7 +1054,7 @@
     "fields_agree": 4,
     "total_fields": 4,
     "fields_mismatch": 0,
-    "timestamp": "1798342411"
+    "timestamp": "1798373259"
   },
   "GTP_U": {
     "validation_tier": "Gold",
@@ -1068,21 +1068,21 @@
     "fields_agree": 4,
     "total_fields": 4,
     "fields_mismatch": 0,
-    "timestamp": "1798342412"
+    "timestamp": "1798373259"
   },
   "GTP_V0": {
     "validation_tier": "Gold",
     "fields_agree": 7,
     "total_fields": 8,
     "fields_mismatch": 0,
-    "timestamp": "1798342412"
+    "timestamp": "1798373260"
   },
   "GTPv2-C": {
     "validation_tier": "Gold",
     "fields_agree": 6,
     "total_fields": 6,
     "fields_mismatch": 0,
-    "timestamp": "1798342413"
+    "timestamp": "1798373260"
   },
   "GTPv2_C": {
     "validation_tier": "Gold",
@@ -1092,88 +1092,88 @@
     "timestamp": "1777246878"
   },
   "GUE": {
-    "validation_tier": "Bronze",
-    "fields_agree": 5,
-    "total_fields": 5,
-    "fields_mismatch": 0,
-    "timestamp": "1798342413"
+    "validation_tier": "Gold",
+    "fields_agree": 2,
+    "total_fields": 6,
+    "fields_mismatch": 4,
+    "timestamp": "1798373260"
   },
   "GVRP": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 3,
     "fields_mismatch": 2,
-    "timestamp": "1798342414"
+    "timestamp": "1798373261"
   },
   "GenNetlink": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 13,
     "fields_mismatch": 4,
-    "timestamp": "1798342416"
+    "timestamp": "1798373263"
   },
   "Geneve": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 12,
     "fields_mismatch": 9,
-    "timestamp": "1798342420"
+    "timestamp": "1798373266"
   },
   "H225": {
     "validation_tier": "Gold",
-    "fields_agree": 1,
-    "total_fields": 1,
+    "fields_agree": 8,
+    "total_fields": 8,
     "fields_mismatch": 0,
-    "timestamp": "1798342420"
+    "timestamp": "1798373267"
   },
   "H245": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 1,
     "fields_mismatch": 0,
-    "timestamp": "1798342421"
+    "timestamp": "1798373267"
   },
   "H323": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 4,
     "fields_mismatch": 0,
-    "timestamp": "1798342421"
+    "timestamp": "1798373267"
   },
   "HCI": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 3,
     "fields_mismatch": 2,
-    "timestamp": "1798342423"
+    "timestamp": "1798373269"
   },
   "HCI ACL": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 5,
     "fields_mismatch": 4,
-    "timestamp": "1798342426"
+    "timestamp": "1798373271"
   },
   "HCI Event": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 5,
     "fields_mismatch": 0,
-    "timestamp": "1798342428"
+    "timestamp": "1798373273"
   },
   "HCI ISO": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342430"
+    "timestamp": "1798373275"
   },
   "HCI SCO": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342432"
+    "timestamp": "1798373277"
   },
   "HCI_ACL": {
     "validation_tier": "Gold",
@@ -1187,7 +1187,7 @@
     "fields_agree": 2,
     "total_fields": 5,
     "fields_mismatch": 0,
-    "timestamp": "1798342434"
+    "timestamp": "1798373279"
   },
   "HCI_Event": {
     "validation_tier": "Gold",
@@ -1215,35 +1215,35 @@
     "fields_agree": 2,
     "total_fields": 5,
     "fields_mismatch": 3,
-    "timestamp": "1798342439"
+    "timestamp": "1798373283"
   },
   "HSRP": {
     "validation_tier": "Gold",
     "fields_agree": 7,
     "total_fields": 10,
     "fields_mismatch": 0,
-    "timestamp": "1798342441"
+    "timestamp": "1798373285"
   },
   "HTTP": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 15,
     "fields_mismatch": 6,
-    "timestamp": "1798342445"
+    "timestamp": "1798373288"
   },
   "HTTP2": {
     "validation_tier": "Gold",
     "fields_agree": 5,
     "total_fields": 5,
     "fields_mismatch": 0,
-    "timestamp": "1798342450"
+    "timestamp": "1798373292"
   },
   "HTTP3": {
-    "validation_tier": "Bronze",
-    "fields_agree": 5,
-    "total_fields": 5,
-    "fields_mismatch": 0,
-    "timestamp": "1798342450"
+    "validation_tier": "Gold",
+    "fields_agree": 2,
+    "total_fields": 6,
+    "fields_mismatch": 3,
+    "timestamp": "1798373292"
   },
   "HiGig2": {
     "validation_tier": "Bronze",
@@ -1257,7 +1257,7 @@
     "fields_agree": 0,
     "total_fields": 6,
     "fields_mismatch": 6,
-    "timestamp": "1798342454"
+    "timestamp": "1798373296"
   },
   "HomePlug_AV": {
     "validation_tier": "Gold",
@@ -1269,72 +1269,72 @@
   "IB AETH": {
     "validation_tier": "Gold",
     "fields_agree": 0,
-    "total_fields": 4,
-    "fields_mismatch": 2,
-    "timestamp": "1798342457"
+    "total_fields": 5,
+    "fields_mismatch": 3,
+    "timestamp": "1798373298"
   },
   "IB AtomicETH": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 6,
     "fields_mismatch": 5,
-    "timestamp": "1798342459"
+    "timestamp": "1798373300"
   },
   "IB BTH": {
     "validation_tier": "Gold",
     "fields_agree": 0,
-    "total_fields": 7,
-    "fields_mismatch": 7,
-    "timestamp": "1798342461"
+    "total_fields": 9,
+    "fields_mismatch": 9,
+    "timestamp": "1798373301"
   },
   "IB DETH": {
     "validation_tier": "Gold",
     "fields_agree": 0,
-    "total_fields": 5,
-    "fields_mismatch": 3,
-    "timestamp": "1798342463"
+    "total_fields": 6,
+    "fields_mismatch": 4,
+    "timestamp": "1798373303"
   },
   "IB GRH": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 7,
     "fields_mismatch": 7,
-    "timestamp": "1798342465"
+    "timestamp": "1798373305"
   },
   "IB ImmDt": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 4,
     "fields_mismatch": 2,
-    "timestamp": "1798342467"
+    "timestamp": "1798373307"
   },
   "IB LRH": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 5,
     "fields_mismatch": 5,
-    "timestamp": "1798342471"
+    "timestamp": "1798373311"
   },
   "IB MAD": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 13,
     "fields_mismatch": 13,
-    "timestamp": "1798342473"
+    "timestamp": "1798373313"
   },
   "IB RDETH": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 4,
     "fields_mismatch": 2,
-    "timestamp": "1798342475"
+    "timestamp": "1798373315"
   },
   "IB RETH": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 5,
     "fields_mismatch": 3,
-    "timestamp": "1798342477"
+    "timestamp": "1798373317"
   },
   "IB_AETH": {
     "validation_tier": "Bronze",
@@ -1411,42 +1411,42 @@
     "fields_agree": 5,
     "total_fields": 16,
     "fields_mismatch": 0,
-    "timestamp": "1798342480"
+    "timestamp": "1798373319"
   },
   "ICMPv6": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 6,
     "fields_mismatch": 3,
-    "timestamp": "1798342482"
+    "timestamp": "1798373321"
   },
   "IEC-GOOSE": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342486"
+    "timestamp": "1798373324"
   },
   "IEC-MMS": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 1,
     "fields_mismatch": 0,
-    "timestamp": "1798342486"
+    "timestamp": "1798373325"
   },
   "IEC-SV": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342487"
+    "timestamp": "1798373325"
   },
   "IEC_104": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342487"
+    "timestamp": "1798373325"
   },
   "IEC_GOOSE": {
     "validation_tier": "Gold",
@@ -1488,35 +1488,35 @@
     "fields_agree": 1,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342487"
+    "timestamp": "1798373326"
   },
   "IEEE802_11_Data": {
     "validation_tier": "Gold",
     "fields_agree": 7,
     "total_fields": 7,
     "fields_mismatch": 0,
-    "timestamp": "1798342488"
+    "timestamp": "1798373326"
   },
   "IGMP": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 4,
     "fields_mismatch": 0,
-    "timestamp": "1798342490"
+    "timestamp": "1798373328"
   },
   "IGMPv3 Query": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 10,
     "fields_mismatch": 4,
-    "timestamp": "1798342492"
+    "timestamp": "1798373330"
   },
   "IGMPv3 Report": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 11,
     "fields_mismatch": 3,
-    "timestamp": "1798342495"
+    "timestamp": "1798373332"
   },
   "IGMPv3_Query": {
     "validation_tier": "Gold",
@@ -1537,21 +1537,21 @@
     "fields_agree": 7,
     "total_fields": 9,
     "fields_mismatch": 0,
-    "timestamp": "1798342499"
+    "timestamp": "1798373335"
   },
   "IKEv2": {
     "validation_tier": "Gold",
     "fields_agree": 6,
     "total_fields": 13,
     "fields_mismatch": 2,
-    "timestamp": "1798342503"
+    "timestamp": "1798373339"
   },
   "IMAP": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 2,
     "fields_mismatch": 2,
-    "timestamp": "1798342503"
+    "timestamp": "1798373339"
   },
   "IOAM6": {
     "validation_tier": "Bronze",
@@ -1565,28 +1565,28 @@
     "fields_agree": 8,
     "total_fields": 16,
     "fields_mismatch": 7,
-    "timestamp": "1798342507"
+    "timestamp": "1798373343"
   },
   "IPComp": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342509"
+    "timestamp": "1798373345"
   },
   "IPFIX": {
     "validation_tier": "Gold",
     "fields_agree": 22,
     "total_fields": 22,
     "fields_mismatch": 0,
-    "timestamp": "1798342513"
+    "timestamp": "1798373348"
   },
   "IPX": {
     "validation_tier": "Gold",
     "fields_agree": 7,
     "total_fields": 10,
     "fields_mismatch": 0,
-    "timestamp": "1798342515"
+    "timestamp": "1798373350"
   },
   "IP_in_IP": {
     "validation_tier": "Gold",
@@ -1600,28 +1600,28 @@
     "fields_agree": 8,
     "total_fields": 16,
     "fields_mismatch": 7,
-    "timestamp": "1798342517"
+    "timestamp": "1798373352"
   },
   "IPv6": {
     "validation_tier": "Gold",
     "fields_agree": 5,
     "total_fields": 10,
     "fields_mismatch": 4,
-    "timestamp": "1798342520"
+    "timestamp": "1798373354"
   },
   "IPv6 EH": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 5,
     "fields_mismatch": 3,
-    "timestamp": "1798342522"
+    "timestamp": "1798373356"
   },
   "IPv6_DestOpts": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 6,
     "fields_mismatch": 3,
-    "timestamp": "1798342524"
+    "timestamp": "1798373358"
   },
   "IPv6_EH": {
     "validation_tier": "Gold",
@@ -1635,28 +1635,28 @@
     "fields_agree": 1,
     "total_fields": 7,
     "fields_mismatch": 4,
-    "timestamp": "1798342528"
+    "timestamp": "1798373362"
   },
   "IPv6_HopByHop": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 6,
     "fields_mismatch": 4,
-    "timestamp": "1798342530"
+    "timestamp": "1798373364"
   },
   "IPv6_MobileIP": {
     "validation_tier": "Gold",
     "fields_agree": 5,
     "total_fields": 11,
     "fields_mismatch": 0,
-    "timestamp": "1798342532"
+    "timestamp": "1798373366"
   },
   "IPv6_ND": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 5,
     "fields_mismatch": 0,
-    "timestamp": "1798342534"
+    "timestamp": "1798373368"
   },
   "IPv6_RPL": {
     "validation_tier": "Gold",
@@ -1670,21 +1670,21 @@
     "fields_agree": 3,
     "total_fields": 6,
     "fields_mismatch": 0,
-    "timestamp": "1798342536"
+    "timestamp": "1798373370"
   },
   "IRC": {
     "validation_tier": "Gold",
-    "fields_agree": 0,
-    "total_fields": 3,
-    "fields_mismatch": 0,
-    "timestamp": "1798342536"
+    "fields_agree": 2,
+    "total_fields": 8,
+    "fields_mismatch": 6,
+    "timestamp": "1798373370"
   },
   "IS-IS": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 8,
     "fields_mismatch": 0,
-    "timestamp": "1798342541"
+    "timestamp": "1798373373"
   },
   "ISIS": {
     "validation_tier": "Gold",
@@ -1698,7 +1698,7 @@
     "fields_agree": 10,
     "total_fields": 18,
     "fields_mismatch": 2,
-    "timestamp": "1798342541"
+    "timestamp": "1798373374"
   },
   "ITCH_v5_AddOrder": {
     "validation_tier": "Silver",
@@ -1796,126 +1796,126 @@
     "fields_agree": 5,
     "total_fields": 5,
     "fields_mismatch": 0,
-    "timestamp": "1798342542"
+    "timestamp": "1798373374"
   },
   "Kerberos": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342545"
+    "timestamp": "1798373378"
   },
   "L2CAP": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342547"
+    "timestamp": "1798373380"
   },
   "L2TP": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 12,
     "fields_mismatch": 11,
-    "timestamp": "1798342551"
+    "timestamp": "1798373383"
   },
   "L2TP_AVP": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 6,
     "fields_mismatch": 5,
-    "timestamp": "1798342553"
+    "timestamp": "1798373385"
   },
   "L2TPv3": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342553"
+    "timestamp": "1798373386"
   },
   "LACP": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 27,
     "fields_mismatch": 0,
-    "timestamp": "1798342555"
+    "timestamp": "1798373387"
   },
   "LDAP": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342559"
+    "timestamp": "1798373391"
   },
   "LDP": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 4,
     "fields_mismatch": 0,
-    "timestamp": "1798342563"
+    "timestamp": "1798373395"
   },
   "LISP": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 8,
     "fields_mismatch": 4,
-    "timestamp": "1798342567"
+    "timestamp": "1798373398"
   },
   "LISP_Control": {
     "validation_tier": "Gold",
     "fields_agree": 4,
-    "total_fields": 7,
+    "total_fields": 4,
     "fields_mismatch": 0,
-    "timestamp": "1798342567"
+    "timestamp": "1798373399"
   },
   "LLC": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 5,
     "fields_mismatch": 0,
-    "timestamp": "1798342569"
+    "timestamp": "1798373400"
   },
   "LLDP": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 12,
     "fields_mismatch": 3,
-    "timestamp": "1798342571"
+    "timestamp": "1798373402"
   },
   "LLDP-MED": {
     "validation_tier": "Gold",
     "fields_agree": 8,
     "total_fields": 8,
     "fields_mismatch": 0,
-    "timestamp": "1798342571"
+    "timestamp": "1798373403"
   },
   "LLDP_802_1AB": {
     "validation_tier": "Gold",
     "fields_agree": 29,
     "total_fields": 29,
     "fields_mismatch": 0,
-    "timestamp": "1798342571"
+    "timestamp": "1798373403"
   },
   "LLDP_CDP": {
     "validation_tier": "Gold",
     "fields_agree": 5,
     "total_fields": 72,
     "fields_mismatch": 3,
-    "timestamp": "1798342572"
+    "timestamp": "1798373403"
   },
   "LLDP_EXT_DOT1": {
     "validation_tier": "Gold",
     "fields_agree": 7,
     "total_fields": 7,
     "fields_mismatch": 0,
-    "timestamp": "1798342572"
+    "timestamp": "1798373404"
   },
   "LLDP_EXT_DOT3": {
     "validation_tier": "Gold",
     "fields_agree": 7,
     "total_fields": 7,
     "fields_mismatch": 0,
-    "timestamp": "1798342572"
+    "timestamp": "1798373404"
   },
   "LLDP_MED": {
     "validation_tier": "Gold",
@@ -1929,56 +1929,56 @@
     "fields_agree": 5,
     "total_fields": 25,
     "fields_mismatch": 18,
-    "timestamp": "1798342576"
+    "timestamp": "1798373408"
   },
   "LLTD": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 6,
     "fields_mismatch": 0,
-    "timestamp": "1798342576"
+    "timestamp": "1798373408"
   },
   "LMP": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 7,
     "fields_mismatch": 0,
-    "timestamp": "1798342576"
+    "timestamp": "1798373408"
   },
   "LWAPP": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 6,
     "fields_mismatch": 3,
-    "timestamp": "1798342578"
+    "timestamp": "1798373410"
   },
   "LoRaWAN": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 8,
     "fields_mismatch": 6,
-    "timestamp": "1798342580"
+    "timestamp": "1798373412"
   },
   "M2PA": {
     "validation_tier": "Gold",
     "fields_agree": 9,
     "total_fields": 11,
     "fields_mismatch": 2,
-    "timestamp": "1798342580"
+    "timestamp": "1798373413"
   },
   "M3UA": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 5,
     "fields_mismatch": 0,
-    "timestamp": "1798342584"
+    "timestamp": "1798373416"
   },
   "MAC Control": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342587"
+    "timestamp": "1798373420"
   },
   "MAC_Control": {
     "validation_tier": "Gold",
@@ -1992,70 +1992,70 @@
     "fields_agree": 3,
     "total_fields": 14,
     "fields_mismatch": 8,
-    "timestamp": "1798342589"
+    "timestamp": "1798373422"
   },
   "MARKER": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 1,
     "fields_mismatch": 0,
-    "timestamp": "1798342589"
+    "timestamp": "1798373422"
   },
   "MCTP": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 6,
     "fields_mismatch": 3,
-    "timestamp": "1798342591"
+    "timestamp": "1798373424"
   },
   "MEGACO": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 11,
     "fields_mismatch": 9,
-    "timestamp": "1798342595"
+    "timestamp": "1798373428"
   },
   "MGCP": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 13,
     "fields_mismatch": 11,
-    "timestamp": "1798342599"
+    "timestamp": "1798373431"
   },
   "MGCP_NCS": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 8,
     "fields_mismatch": 5,
-    "timestamp": "1798342599"
+    "timestamp": "1798373431"
   },
   "MLD": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 9,
     "fields_mismatch": 0,
-    "timestamp": "1798342601"
+    "timestamp": "1798373433"
   },
   "MLD_Report_v1": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 6,
     "fields_mismatch": 0,
-    "timestamp": "1798342603"
+    "timestamp": "1798373435"
   },
   "MLDv2 Query": {
     "validation_tier": "Gold",
     "fields_agree": 6,
     "total_fields": 13,
     "fields_mismatch": 4,
-    "timestamp": "1798342605"
+    "timestamp": "1798373437"
   },
   "MLDv2 Report": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 7,
     "fields_mismatch": 2,
-    "timestamp": "1798342607"
+    "timestamp": "1798373439"
   },
   "MLDv2_Query": {
     "validation_tier": "Gold",
@@ -2076,7 +2076,7 @@
     "fields_agree": 1,
     "total_fields": 9,
     "fields_mismatch": 7,
-    "timestamp": "1798342607"
+    "timestamp": "1798373440"
   },
   "MODBUS_TCP": {
     "validation_tier": "Gold",
@@ -2097,21 +2097,21 @@
     "fields_agree": 0,
     "total_fields": 5,
     "fields_mismatch": 5,
-    "timestamp": "1798342609"
+    "timestamp": "1798373442"
   },
   "MPLS-OAM": {
     "validation_tier": "Gold",
     "fields_agree": 10,
     "total_fields": 10,
     "fields_mismatch": 0,
-    "timestamp": "1798342609"
+    "timestamp": "1798373442"
   },
   "MPLS_Echo": {
     "validation_tier": "Gold",
     "fields_agree": 5,
     "total_fields": 14,
     "fields_mismatch": 6,
-    "timestamp": "1798342610"
+    "timestamp": "1798373442"
   },
   "MPLS_OAM": {
     "validation_tier": "Gold",
@@ -2125,126 +2125,126 @@
     "fields_agree": 0,
     "total_fields": 3,
     "fields_mismatch": 3,
-    "timestamp": "1798342610"
+    "timestamp": "1798373443"
   },
   "MPLS_TP": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 1,
     "fields_mismatch": 0,
-    "timestamp": "1798342610"
+    "timestamp": "1798373443"
   },
   "MQTT": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 13,
     "fields_mismatch": 5,
-    "timestamp": "1798342612"
+    "timestamp": "1798373445"
   },
   "MRP": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 11,
     "fields_mismatch": 2,
-    "timestamp": "1798342613"
+    "timestamp": "1798373445"
   },
   "MSDP": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342613"
+    "timestamp": "1798373445"
   },
   "MSDP_SA": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 9,
     "fields_mismatch": 0,
-    "timestamp": "1798342613"
+    "timestamp": "1798373446"
   },
   "MSTP": {
     "validation_tier": "Gold",
     "fields_agree": 8,
     "total_fields": 18,
     "fields_mismatch": 8,
-    "timestamp": "1798342614"
+    "timestamp": "1798373446"
   },
   "MVRP": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 9,
     "fields_mismatch": 6,
-    "timestamp": "1798342615"
+    "timestamp": "1798373448"
   },
   "Matter": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 4,
     "fields_mismatch": 0,
-    "timestamp": "1798342616"
+    "timestamp": "1798373448"
   },
   "Memcache": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342616"
+    "timestamp": "1798373449"
   },
   "Modbus TCP": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 7,
     "fields_mismatch": 6,
-    "timestamp": "1798342620"
+    "timestamp": "1798373452"
   },
   "MongoDB": {
     "validation_tier": "Gold",
     "fields_agree": 6,
     "total_fields": 6,
     "fields_mismatch": 0,
-    "timestamp": "1798342621"
+    "timestamp": "1798373453"
   },
   "MySQL": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 4,
     "fields_mismatch": 2,
-    "timestamp": "1798342621"
+    "timestamp": "1798373453"
   },
   "NAS_5GS": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342621"
+    "timestamp": "1798373453"
   },
   "NAS_EPS": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342622"
+    "timestamp": "1798373454"
   },
   "NATS": {
-    "validation_tier": "Bronze",
+    "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342622"
+    "timestamp": "1798373454"
   },
   "NBNS": {
     "validation_tier": "Gold",
     "fields_agree": 6,
     "total_fields": 9,
     "fields_mismatch": 0,
-    "timestamp": "1798342626"
+    "timestamp": "1798373457"
   },
   "NC-SI": {
     "validation_tier": "Gold",
     "fields_agree": 6,
     "total_fields": 6,
     "fields_mismatch": 0,
-    "timestamp": "1798342630"
+    "timestamp": "1798373461"
   },
   "NC_SI": {
     "validation_tier": "Gold",
@@ -2254,39 +2254,39 @@
     "timestamp": "1777247511"
   },
   "NETCONF": {
-    "validation_tier": "Bronze",
+    "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342630"
+    "timestamp": "1798373461"
   },
   "NFS": {
     "validation_tier": "Gold",
     "fields_agree": 10,
     "total_fields": 10,
     "fields_mismatch": 0,
-    "timestamp": "1798342632"
+    "timestamp": "1798373463"
   },
   "NFSv4": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 5,
     "fields_mismatch": 3,
-    "timestamp": "1798342633"
+    "timestamp": "1798373464"
   },
   "NGAP": {
     "validation_tier": "Gold",
     "fields_agree": 6,
     "total_fields": 6,
     "fields_mismatch": 0,
-    "timestamp": "1798342633"
+    "timestamp": "1798373464"
   },
   "NLAttr": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342636"
+    "timestamp": "1798373466"
   },
   "NL_Addr": {
     "validation_tier": "Bronze",
@@ -2475,42 +2475,42 @@
     "fields_agree": 0,
     "total_fields": 0,
     "fields_mismatch": 0,
-    "timestamp": "1798342636"
+    "timestamp": "1798373466"
   },
   "NSH": {
     "validation_tier": "Gold",
     "fields_agree": 6,
     "total_fields": 14,
     "fields_mismatch": 6,
-    "timestamp": "1798342639"
+    "timestamp": "1798373468"
   },
   "NTLMSSP": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 4,
     "fields_mismatch": 3,
-    "timestamp": "1798342642"
+    "timestamp": "1798373470"
   },
   "NTP": {
     "validation_tier": "Gold",
     "fields_agree": 6,
     "total_fields": 22,
     "fields_mismatch": 16,
-    "timestamp": "1798342644"
+    "timestamp": "1798373472"
   },
   "NTS": {
     "validation_tier": "Gold",
     "fields_agree": 12,
     "total_fields": 12,
     "fields_mismatch": 0,
-    "timestamp": "1798342645"
+    "timestamp": "1798373472"
   },
   "NVGRE": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 10,
     "fields_mismatch": 7,
-    "timestamp": "1798342647"
+    "timestamp": "1798373474"
   },
   "NVMe": {
     "validation_tier": "Gold",
@@ -2524,77 +2524,77 @@
     "fields_agree": 0,
     "total_fields": 6,
     "fields_mismatch": 0,
-    "timestamp": "1798342647"
+    "timestamp": "1798373475"
   },
   "NVMe_RDMA_CM_Rep": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 7,
     "fields_mismatch": 5,
-    "timestamp": "1798342648"
+    "timestamp": "1798373475"
   },
   "NVMe_RDMA_CM_Req": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 6,
     "fields_mismatch": 0,
-    "timestamp": "1798342648"
+    "timestamp": "1798373475"
   },
   "NVMe_TCP": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 6,
     "fields_mismatch": 1,
-    "timestamp": "1798342649"
+    "timestamp": "1798373476"
   },
   "NVMe_TCP_Data": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 9,
     "fields_mismatch": 0,
-    "timestamp": "1798342649"
+    "timestamp": "1798373476"
   },
   "NVMe_TCP_ICReq": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 10,
     "fields_mismatch": 5,
-    "timestamp": "1798342649"
+    "timestamp": "1798373476"
   },
   "NVMe_TCP_ICResp": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 10,
     "fields_mismatch": 5,
-    "timestamp": "1798342649"
+    "timestamp": "1798373476"
   },
   "NVMe_TCP_R2T": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 10,
     "fields_mismatch": 5,
-    "timestamp": "1798342650"
+    "timestamp": "1798373476"
   },
   "NVMe_TCP_Rsp": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 11,
     "fields_mismatch": 6,
-    "timestamp": "1798342650"
+    "timestamp": "1798373476"
   },
   "NetFlow v5": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 32,
     "fields_mismatch": 13,
-    "timestamp": "1798342654"
+    "timestamp": "1798373480"
   },
   "NetFlow v9": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 28,
     "fields_mismatch": 9,
-    "timestamp": "1798342658"
+    "timestamp": "1798373483"
   },
   "NetFlow_v5": {
     "validation_tier": "Gold",
@@ -2622,35 +2622,35 @@
     "fields_agree": 4,
     "total_fields": 4,
     "fields_mismatch": 0,
-    "timestamp": "1798342659"
+    "timestamp": "1798373484"
   },
   "OAM_LTM": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 4,
     "fields_mismatch": 0,
-    "timestamp": "1798342659"
+    "timestamp": "1798373484"
   },
   "OCSP": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 11,
     "fields_mismatch": 3,
-    "timestamp": "1798342662"
+    "timestamp": "1798373486"
   },
   "OCSP_Response": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 1,
     "fields_mismatch": 0,
-    "timestamp": "1798342664"
+    "timestamp": "1798373488"
   },
   "ONC-RPC": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 8,
     "fields_mismatch": 3,
-    "timestamp": "1798342668"
+    "timestamp": "1798373492"
   },
   "ONC_RPC": {
     "validation_tier": "Gold",
@@ -2664,14 +2664,14 @@
     "fields_agree": 0,
     "total_fields": 10,
     "fields_mismatch": 0,
-    "timestamp": "1798342669"
+    "timestamp": "1798373492"
   },
   "OPC_DA": {
-    "validation_tier": "Bronze",
-    "fields_agree": 8,
+    "validation_tier": "Gold",
+    "fields_agree": 3,
     "total_fields": 8,
     "fields_mismatch": 0,
-    "timestamp": "1798342669"
+    "timestamp": "1798373492"
   },
   "OPC_UA": {
     "validation_tier": "Gold",
@@ -2685,49 +2685,49 @@
     "fields_agree": 0,
     "total_fields": 14,
     "fields_mismatch": 14,
-    "timestamp": "1798342673"
+    "timestamp": "1798373496"
   },
   "OSPFv3": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 9,
     "fields_mismatch": 9,
-    "timestamp": "1798342674"
+    "timestamp": "1798373496"
   },
   "OWAMP": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 5,
     "fields_mismatch": 3,
-    "timestamp": "1798342674"
+    "timestamp": "1798373497"
   },
   "OpenFlow": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 4,
     "fields_mismatch": 0,
-    "timestamp": "1798342678"
+    "timestamp": "1798373500"
   },
   "PBB": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342680"
+    "timestamp": "1798373502"
   },
   "PCEP": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 4,
     "fields_mismatch": 0,
-    "timestamp": "1798342680"
+    "timestamp": "1798373503"
   },
   "PCP": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 5,
     "fields_mismatch": 0,
-    "timestamp": "1798342681"
+    "timestamp": "1798373503"
   },
   "PDCP": {
     "validation_tier": "Silver",
@@ -2741,49 +2741,49 @@
     "fields_agree": 2,
     "total_fields": 10,
     "fields_mismatch": 0,
-    "timestamp": "1798342681"
+    "timestamp": "1798373503"
   },
   "PFCP": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 5,
     "fields_mismatch": 0,
-    "timestamp": "1798342681"
+    "timestamp": "1798373504"
   },
   "PGM": {
     "validation_tier": "Gold",
     "fields_agree": 13,
     "total_fields": 13,
     "fields_mismatch": 0,
-    "timestamp": "1798342685"
+    "timestamp": "1798373507"
   },
   "PIM": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 5,
     "fields_mismatch": 3,
-    "timestamp": "1798342687"
+    "timestamp": "1798373509"
   },
   "PIM_Assert": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 6,
     "fields_mismatch": 3,
-    "timestamp": "1798342688"
+    "timestamp": "1798373509"
   },
   "PIM_BSR": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 9,
     "fields_mismatch": 7,
-    "timestamp": "1798342688"
+    "timestamp": "1798373510"
   },
   "PIMv6": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 5,
     "fields_mismatch": 3,
-    "timestamp": "1798342688"
+    "timestamp": "1798373510"
   },
   "PITCH_v2_AddOrderLong": {
     "validation_tier": "Bronze",
@@ -2811,14 +2811,14 @@
     "fields_agree": 0,
     "total_fields": 2,
     "fields_mismatch": 2,
-    "timestamp": "1798342689"
+    "timestamp": "1798373510"
   },
   "PPI": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 8,
     "fields_mismatch": 8,
-    "timestamp": "1798342689"
+    "timestamp": "1798373511"
   },
   "PPP": {
     "validation_tier": "Gold",
@@ -2832,350 +2832,350 @@
     "fields_agree": 2,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342689"
+    "timestamp": "1798373511"
   },
   "PPP_CHAP": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 4,
     "fields_mismatch": 0,
-    "timestamp": "1798342691"
+    "timestamp": "1798373513"
   },
   "PPP_IPCP": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 4,
     "fields_mismatch": 0,
-    "timestamp": "1798342693"
+    "timestamp": "1798373515"
   },
   "PPP_IPv6CP": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342694"
+    "timestamp": "1798373515"
   },
   "PPP_LCP": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 4,
     "fields_mismatch": 0,
-    "timestamp": "1798342696"
+    "timestamp": "1798373517"
   },
   "PPP_PAP": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 4,
     "fields_mismatch": 0,
-    "timestamp": "1798342700"
+    "timestamp": "1798373521"
   },
   "PPPoE": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 6,
     "fields_mismatch": 3,
-    "timestamp": "1798342704"
+    "timestamp": "1798373524"
   },
   "PPPoED": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 6,
     "fields_mismatch": 3,
-    "timestamp": "1798342706"
+    "timestamp": "1798373526"
   },
   "PPTP": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 6,
     "fields_mismatch": 0,
-    "timestamp": "1798342708"
+    "timestamp": "1798373528"
   },
   "PROFINET": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 1,
     "fields_mismatch": 0,
-    "timestamp": "1798342711"
+    "timestamp": "1798373532"
   },
   "PROFINET_DCP": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 4,
     "fields_mismatch": 0,
-    "timestamp": "1798342712"
+    "timestamp": "1798373532"
   },
   "PTP": {
     "validation_tier": "Gold",
     "fields_agree": 11,
     "total_fields": 20,
     "fields_mismatch": 8,
-    "timestamp": "1798342714"
+    "timestamp": "1798373534"
   },
   "PTP_V1": {
     "validation_tier": "Gold",
     "fields_agree": 7,
     "total_fields": 11,
     "fields_mismatch": 0,
-    "timestamp": "1798342714"
+    "timestamp": "1798373534"
   },
   "PVST": {
     "validation_tier": "Gold",
     "fields_agree": 8,
     "total_fields": 18,
     "fields_mismatch": 8,
-    "timestamp": "1798342715"
+    "timestamp": "1798373535"
   },
   "PWE3": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 1,
     "fields_mismatch": 0,
-    "timestamp": "1798342715"
+    "timestamp": "1798373535"
   },
   "Phonet": {
     "validation_tier": "Gold",
     "fields_agree": 6,
     "total_fields": 6,
     "fields_mismatch": 0,
-    "timestamp": "1775664054"
+    "timestamp": "1798373537"
   },
   "PostgreSQL": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 4,
     "fields_mismatch": 4,
-    "timestamp": "1798342717"
+    "timestamp": "1798373537"
   },
   "QUIC": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 15,
     "fields_mismatch": 6,
-    "timestamp": "1798342721"
+    "timestamp": "1798373541"
   },
   "QUIC_Initial": {
     "validation_tier": "Gold",
     "fields_agree": 8,
     "total_fields": 8,
     "fields_mismatch": 0,
-    "timestamp": "1798342721"
+    "timestamp": "1798373541"
   },
   "QUIC_Retry": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 12,
     "fields_mismatch": 5,
-    "timestamp": "1798342722"
+    "timestamp": "1798373542"
   },
   "QinQ": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 6,
     "fields_mismatch": 5,
-    "timestamp": "1798342724"
+    "timestamp": "1798373544"
   },
   "RADIUS": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 12,
     "fields_mismatch": 8,
-    "timestamp": "1798342726"
+    "timestamp": "1798373545"
   },
   "RADIUS_ACCT": {
     "validation_tier": "Gold",
     "fields_agree": 6,
-    "total_fields": 14,
-    "fields_mismatch": 0,
-    "timestamp": "1798342726"
+    "total_fields": 12,
+    "fields_mismatch": 6,
+    "timestamp": "1798373546"
   },
   "RADIUS_COA": {
     "validation_tier": "Gold",
     "fields_agree": 5,
-    "total_fields": 14,
-    "fields_mismatch": 0,
-    "timestamp": "1798342727"
+    "total_fields": 8,
+    "fields_mismatch": 3,
+    "timestamp": "1798373546"
   },
   "RANAP": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 1,
     "fields_mismatch": 0,
-    "timestamp": "1798342727"
+    "timestamp": "1798373547"
   },
   "RARP": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 9,
     "fields_mismatch": 0,
-    "timestamp": "1798342730"
+    "timestamp": "1798373548"
   },
   "RDMA_CM": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 10,
     "fields_mismatch": 10,
-    "timestamp": "1798342730"
+    "timestamp": "1798373549"
   },
   "RIP": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342734"
+    "timestamp": "1798373552"
   },
   "RIPng": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342734"
+    "timestamp": "1798373553"
   },
   "RMON": {
-    "validation_tier": "Bronze",
-    "fields_agree": 9,
-    "total_fields": 9,
-    "fields_mismatch": 0,
-    "timestamp": "1798342735"
+    "validation_tier": "Gold",
+    "fields_agree": 8,
+    "total_fields": 11,
+    "fields_mismatch": 3,
+    "timestamp": "1798373553"
   },
   "RPKI_RTR": {
     "validation_tier": "Gold",
     "fields_agree": 5,
     "total_fields": 5,
     "fields_mismatch": 0,
-    "timestamp": "1798342735"
+    "timestamp": "1798373553"
   },
   "RSTP": {
     "validation_tier": "Gold",
     "fields_agree": 8,
     "total_fields": 18,
     "fields_mismatch": 8,
-    "timestamp": "1798342735"
+    "timestamp": "1798373554"
   },
   "RSVP": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 15,
     "fields_mismatch": 6,
-    "timestamp": "1798342739"
+    "timestamp": "1798373557"
   },
   "RTCP": {
     "validation_tier": "Gold",
     "fields_agree": 10,
     "total_fields": 10,
     "fields_mismatch": 0,
-    "timestamp": "1798342743"
+    "timestamp": "1798373561"
   },
   "RTCP_RR": {
     "validation_tier": "Gold",
     "fields_agree": 11,
     "total_fields": 11,
     "fields_mismatch": 0,
-    "timestamp": "1798342744"
+    "timestamp": "1798373561"
   },
   "RTCP_SR": {
     "validation_tier": "Gold",
     "fields_agree": 10,
     "total_fields": 10,
     "fields_mismatch": 0,
-    "timestamp": "1798342744"
+    "timestamp": "1798373562"
   },
   "RTMP": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342745"
+    "timestamp": "1798373562"
   },
   "RTP": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 12,
     "fields_mismatch": 8,
-    "timestamp": "1798342749"
+    "timestamp": "1798373566"
   },
   "RTP_H264": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 30,
     "fields_mismatch": 28,
-    "timestamp": "1798342751"
+    "timestamp": "1798373567"
   },
   "RTP_H265": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 6,
     "fields_mismatch": 6,
-    "timestamp": "1798342753"
+    "timestamp": "1798373569"
   },
   "RTP_MPEG": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 9,
     "fields_mismatch": 9,
-    "timestamp": "1798342756"
+    "timestamp": "1798373571"
   },
   "RTP_OPUS": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 6,
     "fields_mismatch": 5,
-    "timestamp": "1798342756"
+    "timestamp": "1798373572"
   },
   "RTSP": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 3,
     "fields_mismatch": 2,
-    "timestamp": "1798342756"
+    "timestamp": "1798373572"
   },
   "R_GOOSE": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342757"
+    "timestamp": "1798373572"
   },
   "Radiotap": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 59,
     "fields_mismatch": 0,
-    "timestamp": "1798342759"
+    "timestamp": "1798373574"
   },
   "Redis": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 1,
     "fields_mismatch": 0,
-    "timestamp": "1798342759"
+    "timestamp": "1798373575"
   },
   "RoCEv2": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 6,
     "fields_mismatch": 6,
-    "timestamp": "1798342762"
+    "timestamp": "1798373577"
   },
   "S1AP": {
     "validation_tier": "Gold",
     "fields_agree": 15,
     "total_fields": 15,
     "fields_mismatch": 0,
-    "timestamp": "1798342762"
+    "timestamp": "1798373577"
   },
   "S7COMM": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 8,
     "fields_mismatch": 7,
-    "timestamp": "1798342762"
+    "timestamp": "1798373577"
   },
   "SAS_Identify": {
-    "validation_tier": "Bronze",
-    "fields_agree": 11,
-    "total_fields": 11,
-    "fields_mismatch": 0,
-    "timestamp": "1798342763"
+    "validation_tier": "Gold",
+    "fields_agree": 2,
+    "total_fields": 14,
+    "fields_mismatch": 9,
+    "timestamp": "1798373578"
   },
   "SBE_MDP3_BinaryPacketHeader": {
     "validation_tier": "Bronze",
@@ -3196,70 +3196,70 @@
     "fields_agree": 0,
     "total_fields": 13,
     "fields_mismatch": 7,
-    "timestamp": "1798342763"
+    "timestamp": "1798373578"
   },
   "SCSI": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342765"
+    "timestamp": "1798373580"
   },
   "SCTP": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 4,
     "fields_mismatch": 0,
-    "timestamp": "1798342768"
+    "timestamp": "1798373582"
   },
   "SCTP_Chunk": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 15,
     "fields_mismatch": 13,
-    "timestamp": "1798342772"
+    "timestamp": "1798373586"
   },
   "SCTP_Data": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 14,
     "fields_mismatch": 10,
-    "timestamp": "1798342776"
+    "timestamp": "1798373589"
   },
   "SCTP_Init": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 10,
     "fields_mismatch": 3,
-    "timestamp": "1798342778"
+    "timestamp": "1798373591"
   },
   "SCTP_Sack": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 10,
     "fields_mismatch": 3,
-    "timestamp": "1798342782"
+    "timestamp": "1798373595"
   },
   "SDP": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 1,
     "fields_mismatch": 0,
-    "timestamp": "1798342785"
+    "timestamp": "1798373597"
   },
   "SFLOW_V5": {
     "validation_tier": "Gold",
     "fields_agree": 7,
     "total_fields": 33,
     "fields_mismatch": 0,
-    "timestamp": "1798342785"
+    "timestamp": "1798373597"
   },
   "SIP": {
     "validation_tier": "Gold",
-    "fields_agree": 0,
-    "total_fields": 6,
-    "fields_mismatch": 5,
-    "timestamp": "1798342789"
+    "fields_agree": 2,
+    "total_fields": 29,
+    "fields_mismatch": 27,
+    "timestamp": "1798373600"
   },
   "SLL": {
     "validation_tier": "Gold",
@@ -3280,147 +3280,147 @@
     "fields_agree": 0,
     "total_fields": 15,
     "fields_mismatch": 0,
-    "timestamp": "1798342793"
+    "timestamp": "1798373604"
   },
   "SMB2": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 31,
     "fields_mismatch": 16,
-    "timestamp": "1798342797"
+    "timestamp": "1798373608"
   },
   "SMTP": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 4,
     "fields_mismatch": 4,
-    "timestamp": "1798342797"
+    "timestamp": "1798373608"
   },
   "SNAP": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 5,
     "fields_mismatch": 0,
-    "timestamp": "1798342799"
+    "timestamp": "1798373610"
   },
   "SNMP": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 12,
     "fields_mismatch": 2,
-    "timestamp": "1798342801"
+    "timestamp": "1798373612"
   },
   "SNMP_Trap": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342805"
+    "timestamp": "1798373615"
   },
   "SNMPv3": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342806"
+    "timestamp": "1798373616"
   },
   "SOCKS": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342806"
+    "timestamp": "1798373616"
   },
   "SOME_IP": {
     "validation_tier": "Gold",
     "fields_agree": 9,
     "total_fields": 9,
     "fields_mismatch": 0,
-    "timestamp": "1798342807"
+    "timestamp": "1798373616"
   },
   "SRP_Cmd": {
-    "validation_tier": "Bronze",
-    "fields_agree": 14,
+    "validation_tier": "Gold",
+    "fields_agree": 13,
     "total_fields": 14,
     "fields_mismatch": 0,
-    "timestamp": "1798342807"
+    "timestamp": "1798373617"
   },
   "SRP_Cred_Req": {
-    "validation_tier": "Bronze",
-    "fields_agree": 5,
+    "validation_tier": "Gold",
+    "fields_agree": 4,
     "total_fields": 5,
     "fields_mismatch": 0,
-    "timestamp": "1798342807"
+    "timestamp": "1798373617"
   },
   "SRP_Cred_Rsp": {
-    "validation_tier": "Bronze",
-    "fields_agree": 3,
+    "validation_tier": "Gold",
+    "fields_agree": 2,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342808"
+    "timestamp": "1798373617"
   },
   "SRP_I_Logout": {
-    "validation_tier": "Bronze",
-    "fields_agree": 3,
+    "validation_tier": "Gold",
+    "fields_agree": 2,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342808"
+    "timestamp": "1798373618"
   },
   "SRP_Login_Rej": {
-    "validation_tier": "Bronze",
-    "fields_agree": 7,
+    "validation_tier": "Gold",
+    "fields_agree": 6,
     "total_fields": 7,
     "fields_mismatch": 0,
-    "timestamp": "1798342808"
+    "timestamp": "1798373618"
   },
   "SRP_Login_Req": {
-    "validation_tier": "Bronze",
-    "fields_agree": 12,
+    "validation_tier": "Gold",
+    "fields_agree": 10,
     "total_fields": 12,
     "fields_mismatch": 0,
-    "timestamp": "1798342809"
+    "timestamp": "1798373618"
   },
   "SRP_Login_Rsp": {
-    "validation_tier": "Bronze",
-    "fields_agree": 9,
+    "validation_tier": "Gold",
+    "fields_agree": 7,
     "total_fields": 9,
     "fields_mismatch": 0,
-    "timestamp": "1798342809"
+    "timestamp": "1798373619"
   },
   "SRP_Rsp": {
-    "validation_tier": "Bronze",
-    "fields_agree": 12,
+    "validation_tier": "Gold",
+    "fields_agree": 10,
     "total_fields": 12,
     "fields_mismatch": 0,
-    "timestamp": "1798342809"
+    "timestamp": "1798373619"
   },
   "SRP_TSK_Mgmt": {
-    "validation_tier": "Bronze",
-    "fields_agree": 11,
+    "validation_tier": "Gold",
+    "fields_agree": 10,
     "total_fields": 11,
     "fields_mismatch": 0,
-    "timestamp": "1798342810"
+    "timestamp": "1798373619"
   },
   "SRP_T_Logout": {
-    "validation_tier": "Bronze",
-    "fields_agree": 5,
+    "validation_tier": "Gold",
+    "fields_agree": 4,
     "total_fields": 5,
     "fields_mismatch": 0,
-    "timestamp": "1798342810"
+    "timestamp": "1798373620"
   },
   "SRT": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 6,
     "fields_mismatch": 2,
-    "timestamp": "1798342812"
+    "timestamp": "1798373622"
   },
   "SRV6": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 16,
     "fields_mismatch": 10,
-    "timestamp": "1798342814"
+    "timestamp": "1798373624"
   },
   "SRv6": {
     "validation_tier": "Gold",
@@ -3434,133 +3434,133 @@
     "fields_agree": 1,
     "total_fields": 1,
     "fields_mismatch": 0,
-    "timestamp": "1798342815"
+    "timestamp": "1798373624"
   },
   "SSP_Command_IU": {
-    "validation_tier": "Bronze",
-    "fields_agree": 7,
-    "total_fields": 7,
-    "fields_mismatch": 0,
-    "timestamp": "1798342815"
+    "validation_tier": "Gold",
+    "fields_agree": 4,
+    "total_fields": 8,
+    "fields_mismatch": 3,
+    "timestamp": "1798373624"
   },
   "SSP_Frame_Hdr": {
-    "validation_tier": "Bronze",
-    "fields_agree": 15,
-    "total_fields": 15,
-    "fields_mismatch": 0,
-    "timestamp": "1798342815"
+    "validation_tier": "Gold",
+    "fields_agree": 0,
+    "total_fields": 24,
+    "fields_mismatch": 23,
+    "timestamp": "1798373625"
   },
   "SSP_Response_IU": {
-    "validation_tier": "Bronze",
-    "fields_agree": 7,
-    "total_fields": 7,
-    "fields_mismatch": 0,
-    "timestamp": "1798342816"
+    "validation_tier": "Gold",
+    "fields_agree": 5,
+    "total_fields": 8,
+    "fields_mismatch": 3,
+    "timestamp": "1798373625"
   },
   "SSP_TMF_IU": {
-    "validation_tier": "Bronze",
+    "validation_tier": "Gold",
     "fields_agree": 6,
     "total_fields": 6,
     "fields_mismatch": 0,
-    "timestamp": "1798342816"
+    "timestamp": "1798373625"
   },
   "SSP_XFER_RDY": {
-    "validation_tier": "Bronze",
+    "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342816"
+    "timestamp": "1798373626"
   },
   "STP": {
     "validation_tier": "Gold",
     "fields_agree": 10,
     "total_fields": 16,
     "fields_mismatch": 2,
-    "timestamp": "1798342820"
+    "timestamp": "1798373629"
   },
   "STT": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 18,
     "fields_mismatch": 9,
-    "timestamp": "1798342820"
+    "timestamp": "1798373630"
   },
   "STUN": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 4,
     "fields_mismatch": 0,
-    "timestamp": "1798342824"
+    "timestamp": "1798373633"
   },
   "SUA": {
     "validation_tier": "Gold",
     "fields_agree": 8,
     "total_fields": 8,
     "fields_mismatch": 0,
-    "timestamp": "1798342825"
+    "timestamp": "1798373634"
   },
   "SUE-Opcode-OV": {
-    "validation_tier": "Bronze",
-    "fields_agree": 9,
-    "total_fields": 9,
-    "fields_mismatch": 0,
-    "timestamp": "1798342825"
+    "validation_tier": "Gold",
+    "fields_agree": 2,
+    "total_fields": 12,
+    "fields_mismatch": 10,
+    "timestamp": "1798373634"
   },
   "SUE-Reliability-Header": {
-    "validation_tier": "Bronze",
-    "fields_agree": 9,
-    "total_fields": 9,
-    "fields_mismatch": 0,
-    "timestamp": "1798342825"
+    "validation_tier": "Gold",
+    "fields_agree": 2,
+    "total_fields": 12,
+    "fields_mismatch": 10,
+    "timestamp": "1798373634"
   },
   "SUE-Version-OV": {
-    "validation_tier": "Bronze",
-    "fields_agree": 2,
-    "total_fields": 2,
-    "fields_mismatch": 0,
-    "timestamp": "1798342826"
+    "validation_tier": "Gold",
+    "fields_agree": 0,
+    "total_fields": 3,
+    "fields_mismatch": 3,
+    "timestamp": "1798373635"
   },
   "SUNH": {
-    "validation_tier": "Bronze",
-    "fields_agree": 5,
+    "validation_tier": "Gold",
+    "fields_agree": 3,
     "total_fields": 5,
     "fields_mismatch": 0,
-    "timestamp": "1798342826"
+    "timestamp": "1798373635"
   },
   "SixInFour": {
     "validation_tier": "Gold",
     "fields_agree": 8,
     "total_fields": 8,
     "fields_mismatch": 0,
-    "timestamp": "1798342826"
+    "timestamp": "1798373635"
   },
   "SixLoWPAN": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342831"
+    "timestamp": "1798373639"
   },
   "SixToFour": {
     "validation_tier": "Gold",
     "fields_agree": 12,
-    "total_fields": 12,
-    "fields_mismatch": 0,
-    "timestamp": "1798342831"
+    "total_fields": 14,
+    "fields_mismatch": 2,
+    "timestamp": "1798373639"
   },
   "Skinny": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 9,
     "fields_mismatch": 0,
-    "timestamp": "1798342835"
+    "timestamp": "1798373643"
   },
   "Slow Protocols": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 1,
     "fields_mismatch": 0,
-    "timestamp": "1798342839"
+    "timestamp": "1798373646"
   },
   "Slow_Protocols": {
     "validation_tier": "Gold",
@@ -3606,73 +3606,73 @@
   },
   "Syslog": {
     "validation_tier": "Gold",
-    "fields_agree": 0,
-    "total_fields": 17,
-    "fields_mismatch": 17,
-    "timestamp": "1798342843"
+    "fields_agree": 9,
+    "total_fields": 9,
+    "fields_mismatch": 0,
+    "timestamp": "1798373650"
   },
   "T38": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342843"
+    "timestamp": "1798373650"
   },
   "TACACS": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 8,
     "fields_mismatch": 3,
-    "timestamp": "1798342846"
+    "timestamp": "1798373652"
   },
   "TCAP": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 1,
     "fields_mismatch": 0,
-    "timestamp": "1798342846"
+    "timestamp": "1798373653"
   },
   "TCP": {
     "validation_tier": "Gold",
     "fields_agree": 7,
     "total_fields": 20,
     "fields_mismatch": 13,
-    "timestamp": "1798342848"
+    "timestamp": "1798373654"
   },
   "TFTP": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342850"
+    "timestamp": "1798373656"
   },
   "TIME": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 1,
     "fields_mismatch": 0,
-    "timestamp": "1798342851"
+    "timestamp": "1798373657"
   },
   "TIPC": {
     "validation_tier": "Gold",
     "fields_agree": 9,
     "total_fields": 13,
     "fields_mismatch": 0,
-    "timestamp": "1798342855"
+    "timestamp": "1798373660"
   },
   "TLS": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 9,
     "fields_mismatch": 9,
-    "timestamp": "1798342858"
+    "timestamp": "1798373664"
   },
   "TP-Link-SmartHome": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 1,
     "fields_mismatch": 0,
-    "timestamp": "1798342859"
+    "timestamp": "1798373664"
   },
   "TPLINK_SMARTHOME": {
     "validation_tier": "Bronze",
@@ -3686,63 +3686,63 @@
     "fields_agree": 3,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342861"
+    "timestamp": "1798373666"
   },
   "TWAMP": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 5,
     "fields_mismatch": 3,
-    "timestamp": "1798342862"
+    "timestamp": "1798373667"
   },
   "TZSP": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 3,
     "fields_mismatch": 0,
-    "timestamp": "1798342862"
+    "timestamp": "1798373667"
   },
   "TZSP_V2": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 4,
     "fields_mismatch": 0,
-    "timestamp": "1798342862"
+    "timestamp": "1798373667"
   },
   "Telnet": {
     "validation_tier": "Gold",
     "fields_agree": 6,
     "total_fields": 8,
     "fields_mismatch": 0,
-    "timestamp": "1798342863"
+    "timestamp": "1798373668"
   },
   "Teredo": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 11,
     "fields_mismatch": 7,
-    "timestamp": "1798342863"
+    "timestamp": "1798373668"
   },
   "Thread": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 1,
     "fields_mismatch": 0,
-    "timestamp": "1798342863"
+    "timestamp": "1798373668"
   },
   "UDP": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 4,
     "fields_mismatch": 0,
-    "timestamp": "1798342865"
+    "timestamp": "1798373670"
   },
   "UDP-Lite": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 4,
     "fields_mismatch": 0,
-    "timestamp": "1798342866"
+    "timestamp": "1798373671"
   },
   "UDPLite": {
     "validation_tier": "Gold",
@@ -3756,280 +3756,280 @@
     "fields_agree": 2,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342866"
+    "timestamp": "1798373671"
   },
   "UET-Entropy": {
-    "validation_tier": "Bronze",
-    "fields_agree": 2,
+    "validation_tier": "Gold",
+    "fields_agree": 1,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342866"
+    "timestamp": "1798373671"
   },
   "UET-PDS-ACK": {
-    "validation_tier": "Bronze",
-    "fields_agree": 12,
-    "total_fields": 12,
-    "fields_mismatch": 0,
-    "timestamp": "1798342867"
+    "validation_tier": "Gold",
+    "fields_agree": 3,
+    "total_fields": 14,
+    "fields_mismatch": 10,
+    "timestamp": "1798373672"
   },
   "UET-PDS-ACK-CC-Credit": {
-    "validation_tier": "Bronze",
-    "fields_agree": 18,
-    "total_fields": 18,
-    "fields_mismatch": 0,
-    "timestamp": "1798342867"
+    "validation_tier": "Gold",
+    "fields_agree": 8,
+    "total_fields": 21,
+    "fields_mismatch": 13,
+    "timestamp": "1798373672"
   },
   "UET-PDS-ACK-CC-NSCC": {
-    "validation_tier": "Bronze",
-    "fields_agree": 18,
-    "total_fields": 18,
-    "fields_mismatch": 0,
-    "timestamp": "1798342867"
+    "validation_tier": "Gold",
+    "fields_agree": 8,
+    "total_fields": 21,
+    "fields_mismatch": 13,
+    "timestamp": "1798373672"
   },
   "UET-PDS-ACK-CC-OV": {
-    "validation_tier": "Bronze",
-    "fields_agree": 18,
-    "total_fields": 18,
-    "fields_mismatch": 0,
-    "timestamp": "1798342868"
+    "validation_tier": "Gold",
+    "fields_agree": 8,
+    "total_fields": 21,
+    "fields_mismatch": 13,
+    "timestamp": "1798373673"
   },
   "UET-PDS-ACK-CCX": {
-    "validation_tier": "Bronze",
-    "fields_agree": 18,
-    "total_fields": 18,
-    "fields_mismatch": 0,
-    "timestamp": "1798342868"
+    "validation_tier": "Gold",
+    "fields_agree": 8,
+    "total_fields": 21,
+    "fields_mismatch": 13,
+    "timestamp": "1798373673"
   },
   "UET-PDS-Control-Packet": {
-    "validation_tier": "Bronze",
-    "fields_agree": 13,
-    "total_fields": 13,
-    "fields_mismatch": 0,
-    "timestamp": "1798342868"
+    "validation_tier": "Gold",
+    "fields_agree": 3,
+    "total_fields": 15,
+    "fields_mismatch": 10,
+    "timestamp": "1798373673"
   },
   "UET-PDS-NACK": {
-    "validation_tier": "Bronze",
-    "fields_agree": 13,
-    "total_fields": 13,
-    "fields_mismatch": 0,
-    "timestamp": "1798342869"
+    "validation_tier": "Gold",
+    "fields_agree": 2,
+    "total_fields": 15,
+    "fields_mismatch": 9,
+    "timestamp": "1798373674"
   },
   "UET-PDS-NACK-CCX": {
-    "validation_tier": "Bronze",
-    "fields_agree": 16,
-    "total_fields": 16,
-    "fields_mismatch": 0,
-    "timestamp": "1798342869"
+    "validation_tier": "Gold",
+    "fields_agree": 3,
+    "total_fields": 20,
+    "fields_mismatch": 15,
+    "timestamp": "1798373674"
   },
   "UET-PDS-Prologue": {
-    "validation_tier": "Bronze",
-    "fields_agree": 3,
-    "total_fields": 3,
-    "fields_mismatch": 0,
-    "timestamp": "1798342869"
+    "validation_tier": "Gold",
+    "fields_agree": 0,
+    "total_fields": 5,
+    "fields_mismatch": 5,
+    "timestamp": "1798373674"
   },
   "UET-PDS-RUD-ROD-Request": {
-    "validation_tier": "Bronze",
-    "fields_agree": 11,
-    "total_fields": 11,
-    "fields_mismatch": 0,
-    "timestamp": "1798342870"
+    "validation_tier": "Gold",
+    "fields_agree": 3,
+    "total_fields": 13,
+    "fields_mismatch": 9,
+    "timestamp": "1798373675"
   },
   "UET-PDS-RUD-ROD-Request-CC": {
-    "validation_tier": "Bronze",
-    "fields_agree": 13,
-    "total_fields": 13,
-    "fields_mismatch": 0,
-    "timestamp": "1798342870"
+    "validation_tier": "Gold",
+    "fields_agree": 4,
+    "total_fields": 16,
+    "fields_mismatch": 11,
+    "timestamp": "1798373675"
   },
   "UET-PDS-RUDI-Request-Response": {
-    "validation_tier": "Bronze",
-    "fields_agree": 8,
-    "total_fields": 8,
-    "fields_mismatch": 0,
-    "timestamp": "1798342870"
+    "validation_tier": "Gold",
+    "fields_agree": 2,
+    "total_fields": 10,
+    "fields_mismatch": 8,
+    "timestamp": "1798373675"
   },
   "UET-PDS-UUD-Request": {
-    "validation_tier": "Bronze",
-    "fields_agree": 4,
-    "total_fields": 4,
-    "fields_mismatch": 0,
-    "timestamp": "1798342871"
+    "validation_tier": "Gold",
+    "fields_agree": 1,
+    "total_fields": 7,
+    "fields_mismatch": 6,
+    "timestamp": "1798373676"
   },
   "UET-SES-Atomic-CmpSwap-Ext": {
-    "validation_tier": "Bronze",
-    "fields_agree": 6,
+    "validation_tier": "Gold",
+    "fields_agree": 4,
     "total_fields": 6,
     "fields_mismatch": 0,
-    "timestamp": "1798342871"
+    "timestamp": "1798373676"
   },
   "UET-SES-Atomic-Op-Ext": {
-    "validation_tier": "Bronze",
-    "fields_agree": 4,
+    "validation_tier": "Gold",
+    "fields_agree": 1,
     "total_fields": 4,
     "fields_mismatch": 0,
-    "timestamp": "1798342872"
+    "timestamp": "1798373676"
   },
   "UET-SES-Atomic-Op-OV": {
-    "validation_tier": "Bronze",
-    "fields_agree": 4,
+    "validation_tier": "Gold",
+    "fields_agree": 1,
     "total_fields": 4,
     "fields_mismatch": 0,
-    "timestamp": "1798342872"
+    "timestamp": "1798373677"
   },
   "UET-SES-Base-Header": {
-    "validation_tier": "Bronze",
-    "fields_agree": 5,
-    "total_fields": 5,
-    "fields_mismatch": 0,
-    "timestamp": "1798342872"
+    "validation_tier": "Gold",
+    "fields_agree": 0,
+    "total_fields": 7,
+    "fields_mismatch": 6,
+    "timestamp": "1798373677"
   },
   "UET-SES-Common-Header": {
-    "validation_tier": "Bronze",
-    "fields_agree": 16,
-    "total_fields": 16,
-    "fields_mismatch": 0,
-    "timestamp": "1798342873"
+    "validation_tier": "Gold",
+    "fields_agree": 3,
+    "total_fields": 20,
+    "fields_mismatch": 17,
+    "timestamp": "1798373677"
   },
   "UET-SES-Common-Response": {
-    "validation_tier": "Bronze",
-    "fields_agree": 7,
-    "total_fields": 7,
-    "fields_mismatch": 0,
-    "timestamp": "1798342873"
+    "validation_tier": "Gold",
+    "fields_agree": 3,
+    "total_fields": 9,
+    "fields_mismatch": 6,
+    "timestamp": "1798373678"
   },
   "UET-SES-Defer-Send": {
-    "validation_tier": "Bronze",
-    "fields_agree": 22,
-    "total_fields": 22,
-    "fields_mismatch": 0,
-    "timestamp": "1798342873"
+    "validation_tier": "Gold",
+    "fields_agree": 3,
+    "total_fields": 27,
+    "fields_mismatch": 20,
+    "timestamp": "1798373678"
   },
   "UET-SES-NoData-Response": {
-    "validation_tier": "Bronze",
-    "fields_agree": 8,
-    "total_fields": 8,
-    "fields_mismatch": 0,
-    "timestamp": "1798342874"
+    "validation_tier": "Gold",
+    "fields_agree": 4,
+    "total_fields": 10,
+    "fields_mismatch": 6,
+    "timestamp": "1798373679"
   },
   "UET-SES-Ready-To-Restart": {
-    "validation_tier": "Bronze",
-    "fields_agree": 22,
-    "total_fields": 22,
-    "fields_mismatch": 0,
-    "timestamp": "1798342874"
+    "validation_tier": "Gold",
+    "fields_agree": 4,
+    "total_fields": 26,
+    "fields_mismatch": 17,
+    "timestamp": "1798373679"
   },
   "UET-SES-Rendezvous-Ext": {
-    "validation_tier": "Bronze",
-    "fields_agree": 4,
-    "total_fields": 4,
-    "fields_mismatch": 0,
-    "timestamp": "1798342874"
+    "validation_tier": "Gold",
+    "fields_agree": 2,
+    "total_fields": 6,
+    "fields_mismatch": 4,
+    "timestamp": "1798373679"
   },
   "UET-SES-Rendezvous-Send": {
-    "validation_tier": "Bronze",
-    "fields_agree": 23,
-    "total_fields": 23,
-    "fields_mismatch": 0,
-    "timestamp": "1798342875"
+    "validation_tier": "Gold",
+    "fields_agree": 6,
+    "total_fields": 27,
+    "fields_mismatch": 17,
+    "timestamp": "1798373680"
   },
   "UET-SES-Request-Medium": {
-    "validation_tier": "Bronze",
-    "fields_agree": 19,
-    "total_fields": 19,
-    "fields_mismatch": 0,
-    "timestamp": "1798342875"
+    "validation_tier": "Gold",
+    "fields_agree": 3,
+    "total_fields": 23,
+    "fields_mismatch": 17,
+    "timestamp": "1798373680"
   },
   "UET-SES-Request-Small": {
-    "validation_tier": "Bronze",
-    "fields_agree": 17,
-    "total_fields": 17,
-    "fields_mismatch": 0,
-    "timestamp": "1798342875"
+    "validation_tier": "Gold",
+    "fields_agree": 3,
+    "total_fields": 22,
+    "fields_mismatch": 19,
+    "timestamp": "1798373680"
   },
   "UET-SES-Request-Standard": {
-    "validation_tier": "Bronze",
-    "fields_agree": 21,
-    "total_fields": 21,
-    "fields_mismatch": 0,
-    "timestamp": "1798342876"
+    "validation_tier": "Gold",
+    "fields_agree": 5,
+    "total_fields": 26,
+    "fields_mismatch": 19,
+    "timestamp": "1798373681"
   },
   "UET-SES-SmallData-Response": {
-    "validation_tier": "Bronze",
-    "fields_agree": 9,
-    "total_fields": 9,
-    "fields_mismatch": 0,
-    "timestamp": "1798342876"
+    "validation_tier": "Gold",
+    "fields_agree": 2,
+    "total_fields": 12,
+    "fields_mismatch": 9,
+    "timestamp": "1798373681"
   },
   "UET-SES-Std-SOM-OV": {
-    "validation_tier": "Bronze",
-    "fields_agree": 21,
-    "total_fields": 21,
-    "fields_mismatch": 0,
-    "timestamp": "1798342876"
+    "validation_tier": "Gold",
+    "fields_agree": 5,
+    "total_fields": 25,
+    "fields_mismatch": 17,
+    "timestamp": "1798373681"
   },
   "UET-SES-WithData-Response": {
-    "validation_tier": "Bronze",
-    "fields_agree": 12,
-    "total_fields": 12,
-    "fields_mismatch": 0,
-    "timestamp": "1798342877"
+    "validation_tier": "Gold",
+    "fields_agree": 4,
+    "total_fields": 14,
+    "fields_mismatch": 6,
+    "timestamp": "1798373682"
   },
   "VLAN": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 5,
     "fields_mismatch": 4,
-    "timestamp": "1798342879"
+    "timestamp": "1798373684"
   },
   "VRRP": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 12,
     "fields_mismatch": 7,
-    "timestamp": "1798342883"
+    "timestamp": "1798373687"
   },
   "VRRP3": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 12,
     "fields_mismatch": 7,
-    "timestamp": "1798342887"
+    "timestamp": "1798373691"
   },
   "VRRP_IPv6": {
     "validation_tier": "Gold",
     "fields_agree": 8,
     "total_fields": 8,
     "fields_mismatch": 0,
-    "timestamp": "1798342887"
+    "timestamp": "1798373691"
   },
   "VXLAN": {
     "validation_tier": "Gold",
-    "fields_agree": 0,
-    "total_fields": 12,
-    "fields_mismatch": 8,
-    "timestamp": "1798342891"
+    "fields_agree": 1,
+    "total_fields": 8,
+    "fields_mismatch": 6,
+    "timestamp": "1798373695"
   },
   "VXLAN-GPE": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 14,
     "fields_mismatch": 13,
-    "timestamp": "1798342894"
+    "timestamp": "1798373697"
   },
   "VXLAN_GBP": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 11,
     "fields_mismatch": 10,
-    "timestamp": "1798342894"
+    "timestamp": "1798373697"
   },
   "VXLAN_GPB": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 4,
     "fields_mismatch": 0,
-    "timestamp": "1798342895"
+    "timestamp": "1798373697"
   },
   "VXLAN_GPE": {
     "validation_tier": "Gold",
@@ -4043,7 +4043,7 @@
     "fields_agree": 1,
     "total_fields": 1,
     "fields_mismatch": 0,
-    "timestamp": "1798342895"
+    "timestamp": "1798373698"
   },
   "WOL": {
     "validation_tier": "Gold",
@@ -4057,77 +4057,77 @@
     "fields_agree": 0,
     "total_fields": 22,
     "fields_mismatch": 20,
-    "timestamp": "1798342895"
+    "timestamp": "1798373698"
   },
   "WebSocket": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 9,
     "fields_mismatch": 7,
-    "timestamp": "1798342896"
+    "timestamp": "1798373698"
   },
   "WireGuard": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 8,
     "fields_mismatch": 0,
-    "timestamp": "1798342898"
+    "timestamp": "1798373700"
   },
   "WoL": {
     "validation_tier": "Gold",
     "fields_agree": 17,
     "total_fields": 17,
     "fields_mismatch": 0,
-    "timestamp": "1798342899"
+    "timestamp": "1798373701"
   },
   "X25": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 6,
     "fields_mismatch": 3,
-    "timestamp": "1798342900"
+    "timestamp": "1798373703"
   },
   "XCP": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342901"
+    "timestamp": "1798373703"
   },
   "XMPP": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 1,
     "fields_mismatch": 0,
-    "timestamp": "1798342901"
+    "timestamp": "1798373703"
   },
   "Y1731": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 7,
     "fields_mismatch": 6,
-    "timestamp": "1798342902"
+    "timestamp": "1798373704"
   },
   "ZeroMQ": {
     "validation_tier": "Gold",
     "fields_agree": 6,
     "total_fields": 6,
     "fields_mismatch": 0,
-    "timestamp": "1798342902"
+    "timestamp": "1798373704"
   },
   "Zigbee-APS": {
     "validation_tier": "Gold",
     "fields_agree": 3,
     "total_fields": 15,
     "fields_mismatch": 7,
-    "timestamp": "1798342906"
+    "timestamp": "1798373707"
   },
   "Zigbee-NWK": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 14,
     "fields_mismatch": 5,
-    "timestamp": "1798342909"
+    "timestamp": "1798373711"
   },
   "Zigbee_APS": {
     "validation_tier": "Gold",
@@ -4148,195 +4148,195 @@
     "fields_agree": 2,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342910"
+    "timestamp": "1798373711"
   },
   "Zigbee_ZDP": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 1,
     "fields_mismatch": 0,
-    "timestamp": "1798342910"
+    "timestamp": "1798373712"
   },
   "eCPRI": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 6,
     "fields_mismatch": 6,
-    "timestamp": "1798342910"
+    "timestamp": "1798373712"
   },
   "gNMI": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342911"
+    "timestamp": "1798373712"
   },
   "gNOI": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342911"
+    "timestamp": "1798373713"
   },
   "gPTP": {
     "validation_tier": "Gold",
     "fields_agree": 14,
     "total_fields": 18,
     "fields_mismatch": 3,
-    "timestamp": "1798342912"
+    "timestamp": "1798373713"
   },
   "gRPC": {
     "validation_tier": "Gold",
     "fields_agree": 2,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798342912"
+    "timestamp": "1798373713"
   },
   "iSCSI": {
     "validation_tier": "Gold",
     "fields_agree": 4,
     "total_fields": 19,
     "fields_mismatch": 9,
-    "timestamp": "1798342914"
+    "timestamp": "1798373715"
   },
   "iSCSI_Async": {
     "validation_tier": "Gold",
     "fields_agree": 9,
     "total_fields": 18,
     "fields_mismatch": 3,
-    "timestamp": "1798342914"
+    "timestamp": "1798373715"
   },
   "iSCSI_Data_In": {
     "validation_tier": "Gold",
     "fields_agree": 9,
     "total_fields": 15,
     "fields_mismatch": 0,
-    "timestamp": "1798342914"
+    "timestamp": "1798373715"
   },
   "iSCSI_Data_Out": {
     "validation_tier": "Gold",
     "fields_agree": 7,
     "total_fields": 16,
     "fields_mismatch": 3,
-    "timestamp": "1798342914"
+    "timestamp": "1798373716"
   },
   "iSCSI_Login_Req": {
     "validation_tier": "Gold",
     "fields_agree": 11,
     "total_fields": 14,
     "fields_mismatch": 0,
-    "timestamp": "1798342915"
+    "timestamp": "1798373716"
   },
   "iSCSI_Login_Rsp": {
     "validation_tier": "Gold",
     "fields_agree": 11,
     "total_fields": 17,
     "fields_mismatch": 3,
-    "timestamp": "1798342915"
+    "timestamp": "1798373716"
   },
   "iSCSI_Logout": {
     "validation_tier": "Gold",
     "fields_agree": 7,
     "total_fields": 12,
     "fields_mismatch": 0,
-    "timestamp": "1798342915"
+    "timestamp": "1798373716"
   },
   "iSCSI_Logout_Rsp": {
     "validation_tier": "Gold",
     "fields_agree": 9,
     "total_fields": 16,
     "fields_mismatch": 0,
-    "timestamp": "1798342915"
+    "timestamp": "1798373716"
   },
   "iSCSI_NOP_In": {
     "validation_tier": "Gold",
     "fields_agree": 7,
     "total_fields": 14,
     "fields_mismatch": 3,
-    "timestamp": "1798342915"
+    "timestamp": "1798373717"
   },
   "iSCSI_NOP_Out": {
     "validation_tier": "Gold",
     "fields_agree": 6,
     "total_fields": 13,
     "fields_mismatch": 3,
-    "timestamp": "1798342915"
+    "timestamp": "1798373717"
   },
   "iSCSI_R2T": {
     "validation_tier": "Gold",
     "fields_agree": 10,
     "total_fields": 16,
     "fields_mismatch": 3,
-    "timestamp": "1798342916"
+    "timestamp": "1798373717"
   },
   "iSCSI_Reject": {
     "validation_tier": "Gold",
     "fields_agree": 7,
     "total_fields": 14,
     "fields_mismatch": 0,
-    "timestamp": "1798342916"
+    "timestamp": "1798373717"
   },
   "iSCSI_SCSI_Cmd": {
     "validation_tier": "Gold",
     "fields_agree": 6,
     "total_fields": 13,
     "fields_mismatch": 3,
-    "timestamp": "1798342916"
+    "timestamp": "1798373717"
   },
   "iSCSI_SCSI_Rsp": {
     "validation_tier": "Gold",
     "fields_agree": 11,
     "total_fields": 15,
     "fields_mismatch": 0,
-    "timestamp": "1798342916"
+    "timestamp": "1798373718"
   },
   "iSCSI_TMF": {
     "validation_tier": "Gold",
     "fields_agree": 8,
     "total_fields": 15,
     "fields_mismatch": 3,
-    "timestamp": "1798342916"
+    "timestamp": "1798373718"
   },
   "iSCSI_TMF_Rsp": {
     "validation_tier": "Gold",
     "fields_agree": 5,
     "total_fields": 13,
     "fields_mismatch": 0,
-    "timestamp": "1798342917"
+    "timestamp": "1798373718"
   },
   "iSCSI_Text": {
     "validation_tier": "Gold",
     "fields_agree": 6,
     "total_fields": 13,
     "fields_mismatch": 3,
-    "timestamp": "1798342917"
+    "timestamp": "1798373718"
   },
   "iSCSI_Text_Rsp": {
     "validation_tier": "Gold",
     "fields_agree": 7,
     "total_fields": 14,
     "fields_mismatch": 3,
-    "timestamp": "1798342917"
+    "timestamp": "1798373718"
   },
   "iSER": {
     "validation_tier": "Gold",
     "fields_agree": 0,
     "total_fields": 7,
     "fields_mismatch": 5,
-    "timestamp": "1798342919"
+    "timestamp": "1798373720"
   },
   "mDNS": {
     "validation_tier": "Gold",
     "fields_agree": 5,
     "total_fields": 25,
     "fields_mismatch": 18,
-    "timestamp": "1798342922"
+    "timestamp": "1798373724"
   },
   "sFlow": {
     "validation_tier": "Gold",
     "fields_agree": 7,
     "total_fields": 7,
     "fields_mismatch": 0,
-    "timestamp": "1798342923"
+    "timestamp": "1798373724"
   }
 }

@@ -144,11 +144,44 @@ pub fn generate_scapy(proto: &ProtocolDef) -> String {
 
     // Bit-position cursor: Scapy fields chain implicitly, so an IR gap
     // (kernel bitfield padding — NL_Diag_TCPInfo's 5 bits at [59,64)) must
-    // become an explicit pad BitField or every later field shifts left
+    // become an explicit pad BitField or every later field shifts left.
+    // Fields iterate in OFFSET order (the IR keeps document order, and a
+    // dissection tree is not always offset-sorted — SIP's `msg_hdr` block
+    // precedes its leaves); a field whose range an earlier field already
+    // fully covers is skipped — that swallows tshark's display groupings
+    // (SIP's `Request-Line` over Method+r-uri+…, S1AP's ASN.1
+    // `ProtocolIE_Field_element` over its members) into their wrapper,
+    // which keeps the chain extent-faithful: the pcap serializer places
+    // fields at their offsets and the build compares the same bytes, so
+    // a wrapper + skipped leaves builds exactly the wrapper's extent
+    // (SIP 273+2 bytes; pre-sort the def-order chain re-emitted the
+    // leaves after the wrapper and built 70 bytes against 26).
     let mut cursor: u32 = 0;
     let mut pad_no: u32 = 0;
     let mut seen_names: std::collections::HashSet<String> = std::collections::HashSet::new();
-    for field in proto.fields.iter().filter(|f| f.offset_bits < prefix_end) {
+    let mut sorted_fields: Vec<&crate::ir::FieldDef> = proto
+        .fields
+        .iter()
+        .filter(|f| f.offset_bits < prefix_end)
+        .collect();
+    // Offset ascending, size DESCENDING on ties, stable: the WIDEST
+    // field at an offset owns it. A smaller size tiebreak would let a
+    // cosmetic sub-view win the cursor race and swallow the real field —
+    // SixToFour's def carries ipv6.src (128 bits) and tshark's 2-byte
+    // `src_addr_space` view at the same offset; largest-first emits
+    // ipv6.src and the view is skipped as a re-view. The same rule
+    // prefers a display wrapper over its leaves (SIP's Request-Line
+    // over Method), which the cursor rule then relies on to swallow
+    // the leaves into their wrapper.
+    sorted_fields.sort_by_key(|f| (f.offset_bits, std::cmp::Reverse(f.size_bits)));
+    for field in sorted_fields {
+        if field.offset_bits < cursor {
+            // starts inside already-built bytes — a re-view (display
+            // grouping whose leaf won the offset race, or a duplicate);
+            // emitting it would re-consume its whole size against the
+            // chain (SIP: Method wins [0:48], Request-Line re-views it)
+            continue;
+        }
         if field.offset_bits > cursor {
             let gap = field.offset_bits - cursor;
             out.push_str(&format!(
@@ -167,12 +200,22 @@ pub fn generate_scapy(proto: &ProtocolDef) -> String {
     // byte: the pcap serializer zero-pads the same tail byte, so the two
     // builds stay byte-comparable. Repeat groups are byte-multiple
     // elements by construction and are emitted after this point.
-    if proto.repeats.is_empty() && cursor % 8 != 0 {
-        out.push_str(&format!(
-            "        BitField(\"_tailpad{}\", 0, {}),\n",
-            pad_no,
-            8 - (cursor % 8)
-        ));
+    //
+    // The same rule covers a TRAILING HOLE: a claim def's min_header is
+    // the dissected extent (SIP's layer ends with the body's trailing
+    // `\r\n`), and the serializer packs min_header bytes zero-filling
+    // past the last field — scapy would build only up to the last field
+    // (273 vs 275 bytes), so pad the whole gap.
+    if proto.repeats.is_empty() {
+        let byte_len = (proto.min_header_bits + 7) / 8;
+        let target_bits = byte_len * 8;
+        if target_bits > cursor {
+            out.push_str(&format!(
+                "        BitField(\"_tailpad{}\", 0, {}),\n",
+                pad_no,
+                target_bits - cursor
+            ));
+        }
     }
     for group in &proto.repeats {
         let elem_class = format!("{}{}", class_name, canonical_to_pascal(&group.name));
@@ -1320,18 +1363,30 @@ mod tests {
         // Phase 3: a class whose fixed fields end off a byte boundary
         // cannot build — post_build's `pkt + pay` raises TypeError on
         // scapy's tuple bit-buffer (IEEE 802.11's 250-bit IR). The pad
-        // zero-fills to the byte, matching the pcap serializer's buffer.
+        // zero-fills to min_header's BYTE LENGTH (the serializer packs
+        // that many bytes zero-filling past the last field — a claim
+        // def's dissected extent often ends beyond its last field: SIP's
+        // 275-byte layer ends with the body's trailing CRLF), so a
+        // 256-bit def with fields ending at bit 34 pads 222.
         let out = generate_scapy(&ProtocolDef::new("W", 256).with_fields(vec![
             FieldDef::new("a", 0, 16, FieldType::Uint),
             FieldDef::new("b", 16, 8, FieldType::Uint),
             FieldDef::new("c", 24, 10, FieldType::Uint),
         ]));
-        assert!(out.contains("BitField(\"_tailpad0\", 0, 6)"));
+        assert!(out.contains("BitField(\"_tailpad0\", 0, 222)"));
         // byte-aligned totals get no pad
         let out2 = generate_scapy(&ProtocolDef::new("W2", 32).with_fields(vec![
             FieldDef::new("a", 0, 32, FieldType::Uint),
         ]));
         assert!(!out2.contains("_tailpad"));
+        // a trailing HOLE inside the last byte still pads to the byte:
+        // 10-bit fields end at 34, min_header 40 (5 bytes)
+        let out3 = generate_scapy(&ProtocolDef::new("W3", 40).with_fields(vec![
+            FieldDef::new("a", 0, 16, FieldType::Uint),
+            FieldDef::new("b", 16, 8, FieldType::Uint),
+            FieldDef::new("c", 24, 10, FieldType::Uint),
+        ]));
+        assert!(out3.contains("BitField(\"_tailpad0\", 0, 6)"));
     }
 
     #[test]

@@ -182,10 +182,11 @@ plus a per-protocol no-regression check vs the checked-in
 Real captures are dissected by tshark (P1 oracle, PDML) and by the native
 IR parser (P2); field values are joined on byte ranges and disagreements
 reported. The gold-scan report ships in `nix build .#proto-audit-report`
-(`crosscheck.txt` + `crosscheck.json`): ir-def-quality batch 1 — 482 Gold
-protocols, 475 with templates, 277 compared both-sides-present,
-1100/2756 field values agree (59.6% gate metric; up from 48.2%
-post-Phase 5; 72 protocols at 100%). Scapy extraction
+(`crosscheck.txt` + `crosscheck.json`): ir-def-quality batch 2 — 556 Gold
+protocols, 549 with templates, 314 compared both-sides-present,
+1425/3132 field values agree (74.3% gate metric; up from 48.2%
+post-Phase 5 and 59.6% batch 1; 223 protocols fully explained,
+byte-mismatch 0, sibling-covered 218). Scapy extraction
 over pcaps remains future work.
 
 #### 8. Generated PCAP Multi-Parse (Implemented: tshark + native P2)

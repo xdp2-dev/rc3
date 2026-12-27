@@ -1033,6 +1033,15 @@ fn is_route_field(field_name: &str, route_field: &str) -> bool {
     if name_eq(field_name, route_field) {
         return true;
     }
+    // Tshark template defs carry dotted field names — the IB claim's
+    // BTH def reads its opcode as "infiniband.bth.opcode" — and the
+    // route tables are curated in leaf form ("opcode"). A dotted name
+    // whose leaf segment is the route field is the same wire bit.
+    if let Some(leaf) = field_name.rsplit('.').next() {
+        if !leaf.is_empty() && name_eq(leaf, route_field) {
+            return true;
+        }
+    }
     ROUTE_FIELD_ALIASES
         .iter()
         .find(|(rf, _)| rf == &route_field)

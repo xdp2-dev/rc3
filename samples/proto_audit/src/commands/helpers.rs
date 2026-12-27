@@ -152,6 +152,15 @@ const TEMPLATE_IR_CLAIMS: &[&str] = &[
 // - EtherType_TSN: the 0xF1C1 dissection is the "rtag" layer (3 named
 //   fields: reserved/seqno/protocol — 6 bytes); "ieee8021cb" is a
 //   second, never-fired alias name. Slot fixed to "rtag".
+// - SMB (batch 2, retired with cause): the claim def itself is fine
+//   (15 deduped header fields, validate PASS 15/15) but the walk claims
+//   SMB at the TCP payload (byte 54, route dst_port 445) while the
+//   wire carries a 4-byte NBSS session header first — tshark dissects
+//   nbss@54 + smb@58, so every field reads 4 bytes early and the
+//   crosscheck join fails (measured: agree 3, gaps 26→33 with the
+//   claim). The fix is an NBSS protocol hop (name-table entry, TCP
+//   139/445 routes, 4-byte def + template), a protocol addition —
+//   deferred to the next def-enrichment batch.
 
 /// Template-IR claims that need the TREE parse
 /// (`extract_protocol_from_pdml_tree`): tree-shaped dissectors (ASN.1/PER)
@@ -192,6 +201,19 @@ const TEMPLATE_IR_TREE_CLAIMS: &[&str] = &[
     "H225", "SIP", "IPFIX", "PGM", "TIPC", "BACnet", "GTP-C", "GTP-U",
     "VXLAN", "Syslog", "IRC", "RTCP", "LISP_Control", "MPLS-OAM",
     "RADIUS_ACCT", "RADIUS_COA",
+    // ir-def-quality batch 2: the IB family — tshark dissects the whole
+    // frame as ONE `infiniband` layer (lrh/bth/deth/aeth fields nested)
+    // while the name-table slots are dotted (`infiniband.aeth`), so the
+    // full-slot extraction finds no layer. The dotted-slot subtree rule
+    // below extracts the base layer's tree and keeps the named subtree.
+    // IB MAD stays unclaimed (its template dissects no infiniband layer
+    // — MAD needs BTH context; P1-missing, the Phase 2 findings class).
+    "IB AETH", "IB AtomicETH", "IB BTH", "IB DETH", "IB ImmDt",
+    "IB RDETH", "IB RETH",
+    // RFC 3056: the 6to4 payload is an IPv6 packet — claimed via the
+    // template's `ipv6` layer (see template_claim_slot); the walk's
+    // IPv4 layer covers the enclosing ip.* fields.
+    "SixToFour",
     // HTTP stayed rejected — see the retired-claims note above.
 ];
 
@@ -249,8 +271,30 @@ fn template_pcap_path(proto: &str) -> Option<std::path::PathBuf> {
     None
 }
 
+/// Resolve the canonical spelling of a template-IR claim for a protocol
+/// name in any dialect (the walk's route spellings differ from the
+/// canonical names — "IB_BTH" vs "IB BTH"): the claim lists are
+/// curated in canonical form, so look the caller's spelling up through
+/// the route key.
+fn template_claim_canonical(proto: &str) -> Option<&'static str> {
+    let rk = crate::generator::route_key(proto);
+    TEMPLATE_IR_CLAIMS
+        .iter()
+        .chain(TEMPLATE_IR_TREE_CLAIMS.iter())
+        .chain(TEMPLATE_IR_BITS_CLAIMS.iter())
+        .find(|p| crate::generator::route_key(p) == rk)
+        .copied()
+}
+
 /// Dissect the protocol's own template capture with tshark and harvest
 /// its layout — the same extraction the `audit --pcap` path performs.
+///
+/// A DOTTED slot addresses a nested subtree of a monolithic layer (the
+/// IB family: one `infiniband` layer holds the whole frame's fields,
+/// the name-table slots are `infiniband.<sub>`): when the full slot
+/// extracts nothing (no layer carries that name), the base layer's
+/// tree is filtered down to the subtree the full slot names and
+/// rebased to the subtree's own start (see [`subtree_pdml`]).
 fn try_template_ir(
     proto: &str,
     slot: &str,
@@ -266,7 +310,20 @@ fn try_template_ir(
         extractors::tshark::extract_protocol_from_pdml_tree_bits(&packets, slot)?
     } else if TEMPLATE_IR_TREE_CLAIMS.contains(&proto) {
         let packets = extractors::tshark::parse_pdml_tree(&xml).ok()?;
-        extractors::tshark::extract_protocol_from_pdml_tree(&packets, slot)?
+        let direct = extractors::tshark::extract_protocol_from_pdml_tree(&packets, slot);
+        match (slot.split_once('.'), direct) {
+            // dotted slot, no layer of that name: the base layer's
+            // subtree (IB: `infiniband.aeth` → the `infiniband` tree's
+            // aeth fields, rebased to the AETH header's own bytes)
+            (Some((base, _)), None) => {
+                let base = extractors::tshark::extract_protocol_from_pdml_tree(
+                    &packets,
+                    base,
+                )?;
+                subtree_pdml(&base, slot)?
+            }
+            (_, pdml) => pdml?,
+        }
     } else {
         let packets = extractors::tshark::parse_pdml(&xml).ok()?;
         extractors::tshark::extract_protocol_from_pdml(&packets, slot)?
@@ -279,6 +336,62 @@ fn try_template_ir(
     def.name = proto.to_string();
     def.generation_source = Some("tshark-template-claim".to_string());
     Some(def)
+}
+
+/// Filter a monolithic layer's PDML down to one nested subtree and let
+/// `to_protocol_def` rebase — the dotted slot (`infiniband.aeth`)
+/// claims exactly the header it names, not the whole frame tshark
+/// dissected it inside.
+///
+/// The subtree's boundary comes from the base field named exactly the
+/// slot (`infiniband.atomiceth` spans RETH plus its own fields — 28
+/// bytes, wider than the `infiniband.atomiceth.*` leaves' extent); when
+/// there is no such wrapper the slot-prefixed fields' extent is used.
+/// Any base-layer field inside that range is kept — tshark occasionally
+/// names a header byte without the prefix (BTH's reserved byte is plain
+/// `infiniband.reserved`), and dropping it would leave a hole in the
+/// def's tiling. Field positions stay ABSOLUTE here:
+/// `to_protocol_def` makes them relative to `pdml.pos`, which is the
+/// subtree's start (rebase twice and every field collapses to offset
+/// 0).
+fn subtree_pdml(
+    pdml: &extractors::tshark::PdmlProtocol,
+    slot: &str,
+) -> Option<extractors::tshark::PdmlProtocol> {
+    // Wrapper-derived extent first: the tshark tree nests RETH inside
+    // AtomicETH, so the wrapper's own span is the true subtree boundary.
+    // The wrapper itself is EXCLUDED from the fields: it is tshark's
+    // display grouping (the whole header as one field), and keeping it
+    // double-writes the header — the scapy builder concatenates fields,
+    // so an IB BTH def with the 12-byte wrapper plus its 7 children
+    // builds 24 bytes against the record's 12 (the P1 wrapper field
+    // still joins — as a covered split overlapping the agreed leaves).
+    let wrapper = pdml
+        .fields
+        .iter()
+        .find(|f| f.size > 0 && f.name == slot)?;
+    let (min_pos, end) = (wrapper.pos, wrapper.pos + wrapper.size);
+    let fields: Vec<extractors::tshark::PdmlField> = pdml
+        .fields
+        .iter()
+        .filter(|f| {
+            f.size > 0
+                && f.name != slot
+                && f.pos >= min_pos
+                && f.pos + f.size <= end
+        })
+        .cloned()
+        .collect();
+    if fields.is_empty() {
+        return None;
+    }
+    Some(extractors::tshark::PdmlProtocol {
+        name: slot.to_string(),
+        show_name: pdml.show_name.clone(),
+        pos: min_pos,
+        size: end.saturating_sub(min_pos),
+        fields,
+    })
 }
 
 /// Per-claim slot overrides for the template path: the PDML layer name to
@@ -296,6 +409,12 @@ fn template_claim_slot<'a>(proto: &str, slot: &'a str) -> &'a str {
         // the GTPv1 dissector (which would claim GTP-U's shape — and a
         // v1-only echo would never adopt a v2 PDU).
         "GTP-C" => "gtpv2",
+        // RFC 3056 6to4: the payload IS an IPv6 packet — tshark dissects
+        // the template as ip + ipv6 with no `6to4` layer (batch 1 rejected
+        // the claim for exactly that reason). The IPv6 header is the
+        // walk's SixToFour layer; the enclosing ip.* fields join the
+        // walk's IPv4 layer (sibling coverage).
+        "SixToFour" => "ipv6",
         _ => slot,
     }
 }
@@ -474,13 +593,18 @@ pub(crate) fn try_extract(
             // must not eat it when the layer happens to appear in the
             // shared capture too (VXLAN is in combo.pcap, so the
             // ir-def-quality batch would otherwise never fire).
-            if TEMPLATE_IR_CLAIMS.contains(&proto)
-                || TEMPLATE_IR_TREE_CLAIMS.contains(&proto)
-                || TEMPLATE_IR_BITS_CLAIMS.contains(&proto)
-            {
-                if let Some(slot) = names.as_ref().and_then(|n| n.tshark) {
+            // The claim lists are curated in canonical form, but the
+            // walk may ask under a route spelling ("IB_BTH" vs the
+            // canonical "IB BTH") — resolve through the route key so a
+            // dialect spelling still claims (the def_candidates
+            // dialect-retry only fires when every candidate is empty,
+            // and the xdp2 def is not).
+            if let Some(canon) = template_claim_canonical(proto) {
+                let slot = name_mapping::find_by_canonical(canon)
+                    .and_then(|n| n.tshark);
+                if let Some(slot) = slot {
                     if let Some(def) =
-                        try_template_ir(proto, template_claim_slot(proto, slot), paths)
+                        try_template_ir(canon, template_claim_slot(canon, slot), paths)
                     {
                         return Some(def);
                     }
