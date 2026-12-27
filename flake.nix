@@ -678,6 +678,19 @@
             --report $out/pcap-coverage.txt \
             2>$out/pcap-coverage.log || true
 
+          # P1/P2 crosscheck report (pcap round-trip plan, overall DoD #4):
+          # every Gold-tier protocol's template, tshark (P1 oracle) vs the
+          # native IR parser (P2) target-layer field-value agreement. The
+          # wrapped binary supplies the validation cache (Gold set) and the
+          # template dir. Informational here (--gate 0): the Phase 3
+          # acceptance number is measured and reported, not enforced —
+          # `crosscheck --gold-scan --gate 95` is the enforcement once the
+          # IR-def quality backlog closes the gap.
+          ${proto-audit}/bin/proto-audit crosscheck --gold-scan --gate 0 \
+            ${protoAuditFlags} \
+            --report $out/crosscheck.txt \
+            >$out/crosscheck.log 2>&1 || true
+
           echo "Proto-audit report generated at: $out"
           ls -la $out/
         '';
