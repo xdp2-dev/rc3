@@ -184,10 +184,10 @@ IR parser (P2); field values are joined on byte ranges and disagreements
 reported. The gold-scan report ships in `nix build .#proto-audit-report`
 (`crosscheck.txt` + `crosscheck.json`): ir-def-quality batch 4 — 557 Gold
 protocols, 550 with templates, 316 compared both-sides-present,
-1531/3113 field values agree (90.1% gate metric; up from 48.2%
+1529/3113 field values agree (89.9% gate metric; up from 48.2%
 post-Phase 5, 59.6% batch 1, 74.3% batch 2 and 79.0% batch 3; 248
 protocols fully explained, byte-mismatch 0, sibling-covered 193,
-`per.*` framing 28; gaps 382 → 169).
+`per.*` framing 28; gaps 382 → 172).
 Scapy extraction over pcaps remains future work.
 
 #### 8. Generated PCAP Multi-Parse (Implemented: tshark + native P2)
