@@ -29,6 +29,41 @@ use std::sync::{Arc, Mutex};
 
 use crate::{extractors, generator, ir, name_mapping, packet_ir, packet_parser, pcapfile, SourcePaths};
 
+/// Scan-pairing retirements (ir-def-quality batch 4): protocols whose
+/// name-table tshark slot stays load-bearing for `validate`'s layer
+/// lookup, but must not pair the SCAN's P1 target — the slot names the
+/// PAYLOAD's layer, which is that protocol's own scan row; pairing the
+/// wrapper's walk layer against it measures foreign fields (all-gap by
+/// construction). The protocol drops to honest P1-missing (no layer of
+/// its own exists); the `roundtrip` command's own pairing is untouched.
+const SCAN_PAIRING_RETIRED_SLOTS: &[(&str, &str)] = &[
+    // DoH (RFC 8484): the template dissects as http + dns — the dns
+    // layer is the DNS message inside the HTTP body (DNS's own row),
+    // not a DoH dissection. tshark has no `doh` layer; the walk's DoH
+    // layer (the 0-field anchor at the TCP payload — the HTTP request
+    // bytes) can never join it: measured 0/21, 21 gaps, all foreign.
+    ("DoH", "dns"),
+    // iSER: the alias maps to the TRANSPORT layer (infiniband = BTH),
+    // not an iser dissection — tshark's iser dissectors never fire on
+    // our template (measured: BTH opcodes 0-7/0x20/0x28 × iser flag
+    // bytes 80/81/c0 all fail the infiniband.payload heuristic, and
+    // no TCP-3260 leg exists), so the pairing measured 10 transport
+    // bth.* fields as iser def gaps. The alias stays for validate's
+    // recognition; the scan drops the pairing (honest P1-missing).
+    ("iSER", "infiniband"),
+];
+
+/// [`dissector_names_for`] minus the retired scan-pairing slots.
+fn scan_names_for(canonical: &str) -> Vec<&'static str> {
+    let mut names = crate::commands::dissector_names_for(canonical);
+    for (proto, slot) in SCAN_PAIRING_RETIRED_SLOTS {
+        if proto.eq_ignore_ascii_case(canonical) {
+            names.retain(|n| n != slot);
+        }
+    }
+    names
+}
+
 /// Field-value agreement counters for one layer pair (or a whole file).
 #[derive(Serialize, Default, Clone)]
 struct FieldAgreement {
@@ -843,7 +878,7 @@ fn crosscheck_target(
     // P1 with decode-as retry (same strategy as the Phase 2 scan)
     let mut xml = extractors::tshark::run_tshark(&path, &paths.tshark_bin, 10)?;
     let mut tree = extractors::tshark::parse_pdml_tree(&xml)?;
-    let names = crate::commands::dissector_names_for(canonical);
+    let names = scan_names_for(canonical);
     let contains = |t: &[Vec<extractors::tshark::PdmlProtoNode>]| {
         t.iter().flatten().any(|p| names.contains(&p.name.as_str()))
     };
