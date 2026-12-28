@@ -32,6 +32,11 @@
 /* SMB/CIFS (Server Message Block).
  * Windows file sharing protocol (SMB1).
  * Leaf protocol — no further dispatch.
+ *
+ * Header layout per MS-CIFS 2.2.3.1, cross-checked against the kernel's
+ * struct smb_hdr (fs/smb/common/smb1pdu.h — the kernel's unions
+ * (DosError|CifsError, Sequence|SecuritySignature) flatten to the
+ * 4-byte status and the 8-byte signature views tshark dissects).
  */
 
 struct smb_hdr {
@@ -40,6 +45,13 @@ struct smb_hdr {
 	__le32 status;		/* NT status */
 	__u8 flags;
 	__le16 flags2;
+	__le16 pid_high;
+	__u8 security_signature[8];
+	__le16 reserved;
+	__le16 tid;
+	__le16 pid;
+	__le16 uid;
+	__le16 mid;
 };
 
 #endif /* __XDP2_PROTO_SMB_H__ */

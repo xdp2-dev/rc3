@@ -32,6 +32,11 @@
 /* SMB2 (Server Message Block version 2/3).
  * Modern Windows file sharing protocol.
  * Leaf protocol — no further dispatch.
+ *
+ * Header layout per MS-SMB2 2.2.1.1, cross-checked against the kernel's
+ * struct smb2_hdr (fs/smb/common/smb2pdu.h — the kernel's Id union
+ * (SyncId{ProcessId,TreeId} | AsyncId) flattens to the sync view
+ * tshark dissects: smb2.pid + smb2.tid).
  */
 
 struct smb2_hdr {
@@ -40,6 +45,14 @@ struct smb2_hdr {
 	__le16 credit_charge;
 	__le32 status;		/* NT status */
 	__le16 command;
+	__le16 credit_request;
+	__le32 flags;
+	__le32 next_command;
+	__le64 message_id;
+	__le32 process_id;
+	__le32 tree_id;
+	__le64 session_id;
+	__u8 signature[16];
 };
 
 #endif /* __XDP2_PROTO_SMB2_H__ */

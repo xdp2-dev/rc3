@@ -14,13 +14,13 @@ import sys
 
 # Regex to match struct definitions that look like protocol headers
 STRUCT_RE = re.compile(
-    r'struct\s+(\w+(?:hdr|_header|_hdr))\s*\{([^}]*)\}',
+    r'struct\s+(\w+(?:hdr|_header|_hdr))\s*\{',
     re.DOTALL,
 )
 
 # Additional known protocol struct patterns (not ending in hdr/header)
 EXTRA_STRUCT_RE = re.compile(
-    r'struct\s+(in6_addr|in_addr|sock(?:addr(?:_in6?|_ll)?)|ethhdr|arphdr|can_frame|canfd_frame|canxl_frame)\s*\{([^}]*)\}',
+    r'struct\s+(in6_addr|in_addr|sock(?:addr(?:_in6?|_ll)?)|ethhdr|arphdr|can_frame|canfd_frame|canxl_frame)\s*\{',
     re.DOTALL,
 )
 
@@ -35,6 +35,26 @@ DEFINE_RE = re.compile(
 )
 
 
+def _braced_body(content, start):
+    """Return the struct body between braces, counting nested braces.
+
+    The old `[^}]*` body pattern truncated at the first closing brace, so
+    any struct with a nested union (fs/smb/common/smb1pdu.h's smb_hdr:
+    Status = { DosError | CifsError }, Signature = { Sequence |
+    SecuritySignature }) lost every field after it.
+    """
+    depth = 1
+    for i in range(start, len(content)):
+        c = content[i]
+        if c == '{':
+            depth += 1
+        elif c == '}':
+            depth -= 1
+            if depth == 0:
+                return content[start:i]
+    return None
+
+
 def scan_header(filepath, relpath):
     """Scan a single header file for protocol structs."""
     try:
@@ -46,7 +66,9 @@ def scan_header(filepath, relpath):
     for regex in [STRUCT_RE, EXTRA_STRUCT_RE]:
         for m in regex.finditer(content):
             struct_name = m.group(1)
-            body = m.group(2)
+            body = _braced_body(content, m.end())
+            if body is None:
+                continue
             field_matches = FIELD_RE.findall(body)
             field_count = len(field_matches)
             if field_count > 0:
@@ -79,13 +101,18 @@ def scan_defines(filepath, relpath):
 
 
 def scan_kernel_tree(kernel_src):
-    """Scan the entire kernel UAPI include tree."""
+    """Scan the kernel UAPI include tree plus fs/smb (SMB PDUs)."""
     structs = {}
     defines = []
     uapi_dir = os.path.join(kernel_src, 'include', 'uapi')
     if not os.path.isdir(uapi_dir):
         # Try without uapi prefix
         uapi_dir = os.path.join(kernel_src, 'include')
+
+    # fs/smb/common carries the SMB1/SMB2 PDU headers (smb1pdu.h's
+    # smb_hdr, smb2pdu.h's smb2_hdr) — internal kernel headers, not UAPI,
+    # so the walk needs the explicit root.
+    extra_roots = [os.path.join(kernel_src, 'fs', 'smb')]
 
     for dirpath, _, filenames in os.walk(uapi_dir):
         for fn in filenames:
@@ -103,6 +130,23 @@ def scan_kernel_tree(kernel_src):
                     structs[name] = entry
 
             defines.extend(scan_defines(filepath, relpath))
+
+    for root in extra_roots:
+        if not os.path.isdir(root):
+            continue
+        for dirpath, _, filenames in os.walk(root):
+            for fn in filenames:
+                if not fn.endswith('.h'):
+                    continue
+                filepath = os.path.join(dirpath, fn)
+                relpath = os.path.relpath(filepath, kernel_src)
+
+                for entry in scan_header(filepath, relpath):
+                    name = entry['struct_name']
+                    if name not in structs or entry['field_count'] > structs[name]['field_count']:
+                        structs[name] = entry
+
+                defines.extend(scan_defines(filepath, relpath))
 
     return structs, defines
 
