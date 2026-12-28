@@ -156,7 +156,7 @@ measured **50.0%** (Phase 3) / **48.2%** (post-Phase 5) / **59.6%**
 (batch 2 final: the validation-cache refresh grew the gold set 482→556,
 314 compared) / **79.0%** (batch 3: OSPF/PCEP/802.11 tree claims, the
 NBSS carrier hop re-claims SMB, and the `per.*` framing explained class;
-batch 4: the tree-claim cluster (LoRaWAN/SSP/SOME_IP/XCP/BLE_LL/MRP/
+batch 4: the 17-claim tree-claim cluster (LoRaWAN/SSP/SOME_IP/XCP/BLE_LL/MRP/
 NC-SI), the DNS/DHCP family, GRE_WCCPv2's subtree claim, and the
 DoH/iSER scan-pairing retirements) / **90.1%** (batch 4 artifact:
 1529/3113 agree, 172 gaps, 247 fully-explained of 316 compared;
