@@ -3287,14 +3287,14 @@
     "fields_agree": 14,
     "total_fields": 17,
     "fields_mismatch": 3,
-    "timestamp": "1798438288"
+    "timestamp": "1798456463"
   },
   "SMB2": {
     "validation_tier": "Gold",
     "fields_agree": 1,
     "total_fields": 31,
     "fields_mismatch": 16,
-    "timestamp": "1798438291"
+    "timestamp": "1798456469"
   },
   "SMTP": {
     "validation_tier": "Gold",
