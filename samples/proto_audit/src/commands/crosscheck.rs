@@ -43,6 +43,14 @@ const SCAN_PAIRING_RETIRED_SLOTS: &[(&str, &str)] = &[
     // layer (the 0-field anchor at the TCP payload — the HTTP request
     // bytes) can never join it: measured 0/21, 21 gaps, all foreign.
     ("DoH", "dns"),
+    // iSER: the alias maps to the TRANSPORT layer (infiniband = BTH),
+    // not an iser dissection — tshark's iser dissectors never fire on
+    // our template (measured: BTH opcodes 0-7/0x20/0x28 × iser flag
+    // bytes 80/81/c0 all fail the infiniband.payload heuristic, and
+    // no TCP-3260 leg exists), so the pairing measured 10 transport
+    // bth.* fields as iser def gaps. The alias stays for validate's
+    // recognition; the scan drops the pairing (honest P1-missing).
+    ("iSER", "infiniband"),
 ];
 
 /// [`dissector_names_for`] minus the retired scan-pairing slots.

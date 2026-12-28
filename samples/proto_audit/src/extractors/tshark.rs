@@ -536,16 +536,11 @@ pub fn pdml_name_alias(proto: &str) -> Option<&'static str> {
         "FINGER" => Some("finger"),
         // NLAttr rides the netlink layer (DLT 253 netlink-route family)
         "NLATTR" => Some("netlink"),
-        // iSER over RoCEv2 (batch 4, retired with cause): the transport
-        // layer is infiniband (BTH), but that layer is NOT an iser
-        // dissection — tshark's iser dissectors (infiniband.payload
-        // heuristic + tcp target_ports 3260) never fire on our template
-        // (measured: BTH opcodes 0-7/0x20/0x28 × iser flag bytes 80/81/c0
-        // all fail; no TCP leg either), so the infiniband alias paired
-        // the TRANSPORT's bth.* fields against the walk's iser def — a
-        // category error that measured 10 gaps of transport fields as
-        // iser def gaps. Without the alias iSER is honestly P1-missing
-        // (tshark cannot dissect the iSER layer of the template).
+        // iSER over RoCEv2: the transport layer is infiniband. (The SCAN
+        // pairing on this alias is retired in SCAN_PAIRING_RETIRED_SLOTS —
+        // the infiniband layer is the transport's BTH, not an iser
+        // dissection; validate's lookup keeps using it for recognition.)
+        "ISER" => Some("infiniband"),
         // ATM RFC1483 (DLT 100) dissects as the llc layer
         "ATM" => Some("llc"),
         // InfiniBand sub-protocols
