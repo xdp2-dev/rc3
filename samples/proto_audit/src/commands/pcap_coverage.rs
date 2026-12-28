@@ -703,7 +703,9 @@ mod tests {
         let paths = SourcePaths::default();
         let manifest = build_pcap_manifest(&paths);
         let s = &manifest.summary;
-        assert_eq!(s.curated_total, 567);
+        // 568 = 567 + NBSS (batch 3 name-table entry — the 4-byte RFC
+        // 1002 session-header carrier that routes TCP → SMB)
+        assert_eq!(s.curated_total, 568);
         assert!(s.with_templates >= 374);
         // Every protocol appears exactly once
         assert_eq!(manifest.protocols.len(), s.curated_total);

@@ -1024,7 +1024,7 @@ const ROUTE_FIELD_ALIASES: &[(&str, &[&str])] = &[
     ("ssap", &["llc.ssap", "ssap"]),
     // FC: the kernel fc_frame_header spells the embedded def's "type"
     // field fh_type (storage/proto_fc.h) — both dialects dispatch children
-    ("fh_type", &["fh_type", "type"]),
+    ("fh_type", &["fh_type", "type", "fc_type"]),
 ];
 
 /// Whether an IR field name is a dialect spelling of the route's dispatch

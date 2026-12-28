@@ -1012,6 +1012,16 @@ pub fn protocol_table() -> Vec<ProtocolNames> {
             .suricata("smb", "SmbHeader")
             .etherparse("SMB_HeaderHeader", "src/proto_audit/smb.rs")
             .libpcap("smb_header", "pcap/proto_audit/smb.h"),
+        // NetBIOS Session Service (RFC 1002 §5.2.1): the 4-byte session
+        // header (type 1B + length 3B) that carries SMB on TCP 139/445.
+        // The SMB walk claimed the TCP payload directly (nbss@54 +
+        // smb@58 — every field parsed 4 bytes early); this hop routes
+        // TCP→NBSS→SMB so the SMB layer starts at the session payload.
+        // Claim-only (tshark template via the smb.pcap alias); no
+        // xdp2/kernel/scapy def — the 4 bytes have no in-repo struct.
+        PN::new("NBSS", 40)
+            .tshark("nbss")
+            .rfcs(&[1002]),
         PN::new("SMB2", 64)
             .xdp2("xdp2_parse_smb2").scapy("SMB2_Header").tshark("smb2").variable()
             .etherparse("SMB2_HeaderHeader", "src/proto_audit/smb2.rs")

@@ -152,15 +152,16 @@ const TEMPLATE_IR_CLAIMS: &[&str] = &[
 // - EtherType_TSN: the 0xF1C1 dissection is the "rtag" layer (3 named
 //   fields: reserved/seqno/protocol — 6 bytes); "ieee8021cb" is a
 //   second, never-fired alias name. Slot fixed to "rtag".
-// - SMB (batch 2, retired with cause): the claim def itself is fine
-//   (15 deduped header fields, validate PASS 15/15) but the walk claims
-//   SMB at the TCP payload (byte 54, route dst_port 445) while the
-//   wire carries a 4-byte NBSS session header first — tshark dissects
-//   nbss@54 + smb@58, so every field reads 4 bytes early and the
-//   crosscheck join fails (measured: agree 3, gaps 26→33 with the
-//   claim). The fix is an NBSS protocol hop (name-table entry, TCP
-//   139/445 routes, 4-byte def + template), a protocol addition —
-//   deferred to the next def-enrichment batch.
+// - SMB (batch 2 retired, batch 3 RE-CLAIMED with the NBSS hop): the
+//   claim def itself was always fine (15 deduped header fields,
+//   validate PASS 15/15) but the walk claimed SMB at the TCP payload
+//   (byte 54, route dst_port 445) while the wire carries a 4-byte
+//   NBSS session header first — tshark dissects nbss@54 + smb@58, so
+//   every field read 4 bytes early and the crosscheck join failed
+//   (measured: agree 3, gaps 26→33 with the claim). Batch 3 added the
+//   NBSS protocol (name-table entry, TCP 139/445 routes, claim def
+//   from the smb.pcap alias) and re-routed SMB behind it
+//   ("SMB", "NBSS", "type", 0x00) — see TEMPLATE_IR_TREE_CLAIMS.
 
 /// Template-IR claims that need the TREE parse
 /// (`extract_protocol_from_pdml_tree`): tree-shaped dissectors (ASN.1/PER)
@@ -214,6 +215,34 @@ const TEMPLATE_IR_TREE_CLAIMS: &[&str] = &[
     // template's `ipv6` layer (see template_claim_slot); the walk's
     // IPv4 layer covers the enclosing ip.* fields.
     "SixToFour",
+    // ir-def-quality batch 3: OSPF/PCEP — the kernel/xdp2 defs carry the
+    // fixed header only (OSPF's instance_id/auth tail and hello body,
+    // PCEP's object headers, gap 14/13); the claims adopt tshark's own
+    // dissection of the protocol's template.
+    "OSPF", "PCEP",
+    // ir-def-quality batch 3: the 802.11 family. IEEE802_11_Data's
+    // name-table def (`xdp2_parse_ieee802_11_data`) is a deliberate
+    // payload leaf (`__u8 data[0]` — the MAC header belongs to the
+    // DLT-105 root `IEEE802.11`), so the target layer (tshark `wlan` =
+    // the MAC header) had NO P2 fields: the claim adopts the template's
+    // `wlan` layer and `LINK_ROOTS` registers IEEE802_11_Data as a
+    // DLT-105 root so the target scan roots AT it (the generic root
+    // stays IEEE802.11 — first registration wins). The Beacon's layer
+    // is the mgmt body (`wlan.mgt`, after the 24-byte MAC header — the
+    // existing IEEE802.11 → Beacon route dispatches on frame_control
+    // 0x0080 and the child starts at the parent's payload = the body).
+    "IEEE802_11_Data", "IEEE802_11_Beacon",
+    // FC_ELS: tshark dissects the whole ELS payload as ONE monolithic
+    // `fcels` layer (the IB pattern); the flat claim extractor loses the
+    // nested service-parameter subtrees — FLOGI's logi/cls fields (22
+    // gaps in the batch-3 artifact). Tree claim keeps them.
+    "FC_ELS_FLOGI",
+    // ir-def-quality batch 3: the NBSS hop. NBSS is claim-only (no
+    // xdp2/kernel/scapy def — the 4-byte session header has no in-repo
+    // struct); the claim extracts the nbss layer from the smb.pcap
+    // alias. SMB is re-claimed (batch-2 retirement, cause above — the
+    // NBSS routes now start the SMB layer at the session payload).
+    "NBSS", "SMB",
     // HTTP stayed rejected — see the retired-claims note above.
 ];
 
@@ -354,6 +383,26 @@ fn try_template_ir(
         }
         d
     };
+    // Carrier-layer min-header corrections (curated): the def conversion
+    // takes min_header from the PDML layer's size, which for a session/
+    // transport carrier spans the WHOLE PDU — tshark's nbss layer covers
+    // the 4-byte session header AND the SMB message it carries (51 bytes
+    // in the template). The walk's continuation and child routes key on
+    // min_header (parse_layer → header_length → min_len), so the carrier
+    // would swallow its own payload and the SMB child would start past
+    // the record. The fields describe exactly the 4-byte header
+    // (nbss.type + nbss.length) — pin the extent to them.
+    if proto == "NBSS" {
+        let described = def
+            .fields
+            .iter()
+            .map(|f| f.offset_bits + f.size_bits)
+            .max()
+            .unwrap_or(0);
+        if described > 0 {
+            def.min_header_bits = described;
+        }
+    }
     def.name = proto.to_string();
     def.generation_source = Some("tshark-template-claim".to_string());
     Some(def)
@@ -436,6 +485,18 @@ fn template_claim_slot<'a>(proto: &str, slot: &'a str) -> &'a str {
         // walk's SixToFour layer; the enclosing ip.* fields join the
         // walk's IPv4 layer (sibling coverage).
         "SixToFour" => "ipv6",
+        // IEEE 802.11 management body: tshark dissects it as the DOTTED
+        // `wlan.mgt` layer (the name-table slot `wlan_mgt` is the
+        // registry dissector name, and the PDML layer lookup is
+        // exact-match — see pdml_name_alias, which already maps the scan
+        // side). The claim extracts the real layer directly.
+        "IEEE802_11_Beacon" => "wlan.mgt",
+        // FC ELS: tshark dissects the whole ELS payload as ONE `fcels`
+        // layer (the name-table slot `fc.els` names the registry field
+        // prefix, no layer carries it). The claim extracts the real
+        // layer directly — the flat extractor loses the nested
+        // service-parameter subtrees (FLOGI's logi/cls).
+        "FC_ELS_FLOGI" => "fcels",
         _ => slot,
     }
 }

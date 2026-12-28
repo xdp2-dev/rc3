@@ -18,7 +18,12 @@ pub(super) const LINK_ROOTS: &[(&str, u32)] = &[
     ("CAN", 227),        // DLT_CAN_SOCKETCAN
     ("CAN_FD", 227),     // DLT_CAN_SOCKETCAN
     ("CAN_XL", 227),     // DLT_CAN_SOCKETCAN
-    ("IEEE802.11", 105), // DLT_IEEE802_11
+    ("IEEE802.11", 105), // DLT_IEEE802_11 (generic root: first 105
+                         // registration wins; IEEE802_11_Data registers
+                         // below as a target-preferred root so its scan
+                         // roots at the MAC-header def instead of the
+                         // payload leaf — see root_for_link_type_as)
+    ("IEEE802_11_Data", 105), // DLT_IEEE802_11 (data-frame MAC header)
     ("IEEE802154", 195), // DLT_IEEE802_15_4
     ("Netlink", 253),    // DLT_NETLINK
     ("SLL", 113),        // DLT_LINUX_SLL
@@ -424,7 +429,13 @@ pub(super) const STACK_ROUTES: &[(&str, &str, &str, u64)] = &[
     ("FTP", "TCP", "dst_port", 21),
     ("SMTP", "UpperPDU", "_always", 0),
     ("IMAP", "TCP", "dst_port", 143),
-    ("SMB", "TCP", "dst_port", 445),
+    // NBSS carries SMB (RFC 1002): the session header (type 0x00 =
+    // session message, 3-byte length) rides TCP 139/445. SMB routed
+    // directly on TCP before — the walk claimed the TCP payload and
+    // parsed every SMB field 4 bytes early (nbss@54, smb@58).
+    ("NBSS", "TCP", "dst_port", 445),
+    ("NBSS", "TCP", "dst_port", 139),
+    ("SMB", "NBSS", "type", 0x00),
     ("LDAP", "TCP", "dst_port", 389),
     ("Diameter", "TCP", "dst_port", 3868),
     ("AMQP", "UpperPDU", "_always", 0),
@@ -1223,6 +1234,10 @@ const TEMPLATE_FILE_ALIASES: &[(&str, &str)] = &[
     // "TP-Link-SmartHome" → tplink_smarthome.pcap (neither dash-to-underscore
     // nor strip-separators produces this name)
     ("tp-link-smarthome", "tplink_smarthome"),
+    // NBSS has no capture of its own — the 4-byte session header rides
+    // the SMB template (nbss@54 + smb@58) and the claim extracts the
+    // nbss layer from it
+    ("nbss", "smb"),
 ];
 
 /// Systematic PCAP template filename candidates for a canonical protocol name

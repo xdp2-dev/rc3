@@ -294,6 +294,19 @@ pub fn embedded_proto(name: &str) -> Option<ProtocolDef> {
             FieldDef::new("addr3", 128, 48, FieldType::MacAddr).with_endian(Endian::Big),
             FieldDef::new("seq_ctrl", 176, 16, FieldType::Uint).with_endian(Endian::Little),
         ])),
+        // DLT 105 target-preferred root (see LINK_ROOTS): the data-frame
+        // MAC header — same 24-byte 3-address shape as the generic root,
+        // with the frame_control dispatch the route table keys on. The
+        // gold-scan roots the walk at the claim def via def_for; this
+        // embedded def serves the generator's stack building.
+        "IEEE802_11_Data" => Some(ProtocolDef::new("IEEE802_11_Data", 192).with_fields(vec![
+            FieldDef::new("frame_control", 0, 16, FieldType::Uint).with_endian(Endian::Little),
+            FieldDef::new("duration", 16, 16, FieldType::Uint).with_endian(Endian::Little),
+            FieldDef::new("addr1", 32, 48, FieldType::MacAddr).with_endian(Endian::Big),
+            FieldDef::new("addr2", 80, 48, FieldType::MacAddr).with_endian(Endian::Big),
+            FieldDef::new("addr3", 128, 48, FieldType::MacAddr).with_endian(Endian::Big),
+            FieldDef::new("seq_ctrl", 176, 16, FieldType::Uint).with_endian(Endian::Little),
+        ])),
         // ── IEEE 802.15.4 (24 bits min, root DLT=195) ──
         "IEEE802154" => Some(ProtocolDef::new("IEEE802154", 24).with_fields(vec![
             FieldDef::new("frame_control", 0, 16, FieldType::Uint).with_endian(Endian::Little),
