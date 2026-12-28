@@ -9,19 +9,15 @@ class SSP_Frame_Hdr(Packet):
     name = "SSP_Frame_Hdr"
     PROTOCOL_NAME = "SSP_Frame_Hdr"
     fields_desc = [
-        ByteField("frame_type", 0),
-        ByteField("hashed_dest_addr", 0),
+        ByteEnumField("frame_type", 0, {}),
+        BitField("hashed_dest_addr", 0, 24),
         ByteField("_r_a", 0),
-        ByteField("hashed_src_addr", 0),
+        BitField("hashed_src_addr", 0, 24),
         ShortField("_r_b", 0),
-        BitField("changing_data_ptr", 0, 1),
-        BitField("retransmit", 0, 1),
-        BitField("retry_data_frames", 0, 1),
-        BitField("_r_c", 0, 5),
-        BitField("num_fill_bytes", 0, 2),
-        BitField("_r_d", 0, 6),
+        ByteField("changing_data_ptr", 0),
+        ByteField("num_fill_bytes", 0),
         IntField("_r_e", 0),
         ShortField("tag", 0),
         ShortField("tptt", 0),
-        IntField("data_offs", 0),
     ]
+    # Sanitized IR field names: ssp.frame_hdr.frame_type → frame_type, ssp.frame_hdr.hashed_dest_addr → hashed_dest_addr, ssp.frame_hdr._r_a → _r_a, ssp.frame_hdr.hashed_src_addr → hashed_src_addr, ssp.frame_hdr._r_b → _r_b, ssp.frame_hdr.changing_data_ptr → changing_data_ptr, ssp.frame_hdr.num_fill_bytes → num_fill_bytes, ssp.frame_hdr._r_e → _r_e, ssp.frame_hdr.tag → tag, ssp.frame_hdr.tptt → tptt

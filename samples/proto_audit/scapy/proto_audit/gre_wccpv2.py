@@ -9,31 +9,12 @@ class GRE_WCCPv2(Packet):
     name = "GRE_WCCPv2"
     PROTOCOL_NAME = "GRE_WCCPv2"
     fields_desc = [
-        IntField("message", 0),
-        ShortField("message_header_version", 0),
-        ShortField("message_header_length", 0),
-        ShortEnumField("item_type", 0, {}),
-        ShortField("item_length", 0),
-        IntField("security_info_option", 0),
-        ShortEnumField("item_type_2", 0, {}),
-        ShortField("item_length_2", 0),
-        ByteEnumField("service_info_type", 0, {}),
-        ByteField("service_info_dyn_id", 0),
-        ByteField("service_info_priority", 0),
-        ByteEnumField("service_info_protocol", 0, {}),
-        BitField("service_info_flags", 0, 32),
-        BitField("_pad0", 0, 128),
-        ShortEnumField("item_type_3", 0, {}),
-        ShortField("item_length_3", 0),
-        IntField("ipv4", 0),
-        BitField("_pad1", 0, 320),
-        ShortEnumField("item_type_4", 0, {}),
-        ShortField("item_length_4", 0),
-        IntField("change_num", 0),
-        IntField("router_num", 0),
-        IntField("wc_num", 0),
+        ByteField("dynamic_service", 0),
+        ByteField("service_id", 0),
+        ByteField("alternative_bucket", 0),
+        ByteField("primary_bucket", 0),
     ]
-    # Sanitized IR field names: wccp.message → message, wccp.message_header_version → message_header_version, wccp.message_header_length → message_header_length, wccp.item_type → item_type, wccp.item_length → item_length, wccp.security_info_option → security_info_option, wccp.item_type → item_type_2, wccp.item_length → item_length_2, wccp.service_info_type → service_info_type, wccp.service_info_dyn_id → service_info_dyn_id, wccp.service_info_priority → service_info_priority, wccp.service_info_protocol → service_info_protocol, wccp.service_info_flags → service_info_flags, wccp.item_type → item_type_3, wccp.item_length → item_length_3, wccp.wc_identity_ip_address.ipv4 → ipv4, wccp.item_type → item_type_4, wccp.item_length → item_length_4, wccp.wc_view_info.change_num → change_num, wccp.wc_view_info.router_num → router_num, wccp.wc_view_info.wc_num → wc_num
+    # Sanitized IR field names: gre.wccp.dynamic_service → dynamic_service, gre.wccp.service_id → service_id, gre.wccp.alternative_bucket → alternative_bucket, gre.wccp.primary_bucket → primary_bucket
 
 
 from scapy.layers.l2 import GRE

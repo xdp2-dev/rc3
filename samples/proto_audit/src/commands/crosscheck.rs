@@ -754,10 +754,7 @@ fn gold_scan_mode(gate: f64, report: Option<&Path>, json_output: bool, paths: &S
     // P2 context shared across the pool (memoized rich IR defs)
     let ctx = Arc::new(packet_parser::P2Context::new(paths));
     let done = AtomicUsize::new(0);
-    let workers = std::thread::available_parallelism()
-        .map(|n| n.get())
-        .unwrap_or(4)
-        .min(16);
+    let workers = super::helpers::pool_workers(16);
     let pool = rayon::ThreadPoolBuilder::new()
         .num_threads(workers)
         .build()?;

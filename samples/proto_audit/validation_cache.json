@@ -2244,7 +2244,7 @@
     "fields_agree": 2,
     "total_fields": 2,
     "fields_mismatch": 0,
-    "timestamp": "1798438145"
+    "timestamp": "1798480211"
   },
   "NC-SI": {
     "validation_tier": "Gold",
@@ -3287,14 +3287,14 @@
     "fields_agree": 14,
     "total_fields": 17,
     "fields_mismatch": 3,
-    "timestamp": "1798456463"
+    "timestamp": "1798480209"
   },
   "SMB2": {
     "validation_tier": "Gold",
-    "fields_agree": 1,
-    "total_fields": 31,
-    "fields_mismatch": 16,
-    "timestamp": "1798456469"
+    "fields_agree": 24,
+    "total_fields": 25,
+    "fields_mismatch": 0,
+    "timestamp": "1798480206"
   },
   "SMTP": {
     "validation_tier": "Gold",

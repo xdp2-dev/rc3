@@ -90,6 +90,7 @@ from .gre6 import GRE6
 from .gre_cisco import GRE_Cisco
 from .gre_wccpv2 import GRE_WCCPv2
 from .grpc import gRPC
+from .gtp_prime import GTP_Prime
 from .gtp_u_v1 import GTP_U_V1
 from .gtp_v0 import GTP_V0
 from .gtpv2_c import GTPv2C
@@ -334,6 +335,7 @@ from .websocket import WebSocket
 from .whois import WHOIS
 from .wol import WoL
 from .wpa_eapol_key import WPA_EAPOL_Key
+from .xcp import XCP
 from .xmpp import XMPP
 from .y1731 import Y1731
 from .zeromq import ZeroMQ
@@ -427,6 +429,7 @@ __all__ = [
     "GRE_Cisco",
     "GRE_WCCPv2",
     "gRPC",
+    "GTP_Prime",
     "GTP_U_V1",
     "GTP_V0",
     "GTPv2C",
@@ -702,6 +705,7 @@ __all__ = [
     "WHOIS",
     "WoL",
     "WPA_EAPOL_Key",
+    "XCP",
     "XMPP",
     "Y1731",
     "ZeroMQ",

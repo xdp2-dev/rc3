@@ -321,6 +321,24 @@ const TEMPLATE_IR_TREE_CLAIMS: &[&str] = &[
     // alias. SMB is re-claimed (batch-2 retirement, cause above — the
     // NBSS routes now start the SMB layer at the session payload).
     "NBSS", "SMB",
+    // SMB2 rides the same NBSS carrier (route moved off direct TCP 445
+    // — the header fields read 4 bytes early, SMB's batch-2 retirement
+    // cause). The template is a 3.1.1 Negotiate REQUEST: tshark's
+    // request-shaped header (channel_sequence + reserved where the
+    // kernel's generic smb2_hdr carries Status; header_reserved + tid
+    // where it carries the 64-bit Id union) plus the negotiate body
+    // (buffer_code .. client_guid .. negotiate_context.offset/count ..
+    // dialect — 102 bytes total). tshark also synthesizes
+    // `smb2.preauth_hash` at a virtual offset PAST the frame with the
+    // message length as its size (the preauth-integrity hash display
+    // for the 3.1.1 exchange) — the frame-bounds repair
+    // (`drop_out_of_frame`) keeps that out of the def; without it the
+    // claim extent would reach 224 bytes and break the module
+    // round-trip. In the generic walk SMB shadows SMB2 on the shared
+    // NBSS type-0 route (first-match — the GRE_Cisco/GRE class); the
+    // roundtrip scan names its template's protocol, whose decode-as
+    // preference dispatches SMB2 through the carrier.
+    "SMB2",
     // HTTP stayed rejected — see the retired-claims note above.
 ];
 
@@ -599,6 +617,24 @@ fn template_claim_slot<'a>(proto: &str, slot: &'a str) -> &'a str {
         "IPv6_MobileIP" => "mipv6",
         _ => slot,
     }
+}
+
+/// Worker count for the heavy battery pools (gold-scan, roundtrip):
+/// `PROTO_AUDIT_WORKERS` when set (a memory-bounded machine can cap the
+/// pool — each worker runs tshark children and holds PDML trees and rich
+/// IR candidates), else `available_parallelism` capped at `cap`. Same
+/// pattern as the CROSSGEN_WORKERS knob.
+pub(crate) fn pool_workers(cap: usize) -> usize {
+    std::env::var("PROTO_AUDIT_WORKERS")
+        .ok()
+        .and_then(|w| w.parse::<usize>().ok())
+        .filter(|w| *w >= 1)
+        .unwrap_or_else(|| {
+            std::thread::available_parallelism()
+                .map(|n| n.get())
+                .unwrap_or(4)
+                .min(cap)
+        })
 }
 
 /// The corpus PDML store parsed once per process: dissector name →

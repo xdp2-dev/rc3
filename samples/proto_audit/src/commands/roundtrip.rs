@@ -424,10 +424,7 @@ fn scan_templates_mode(report: Option<&Path>, json_output: bool, paths: &SourceP
         claims.values().map(|v| v.len()).sum::<usize>()
     );
 
-    let workers = std::thread::available_parallelism()
-        .map(|n| n.get())
-        .unwrap_or(4)
-        .min(16);
+    let workers = super::helpers::pool_workers(16);
     let pool = rayon::ThreadPoolBuilder::new()
         .num_threads(workers)
         .build()

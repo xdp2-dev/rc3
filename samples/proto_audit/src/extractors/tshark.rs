@@ -945,6 +945,23 @@ pub fn extract_protocol_from_pdml_tree(
             })
         });
     }
+    /// Frame-bounds repair: a dissected field cannot live outside the
+    /// captured bytes. tshark occasionally synthesizes a display field
+    /// with a position/size beyond the frame — SMB2's negotiate exchange
+    /// emits `smb2.preauth_hash` (the preauth-integrity hash of the
+    /// messages so far) at a virtual offset past the frame, with the
+    /// synthesized length equal to the whole SMB2 message. A def field
+    /// with such a span would push the claim extent past the layer and
+    /// break the module round-trip, so fields extending past the FRAME
+    /// drop. The bound is the frame, not the layer: many dissectors'
+    /// PDML nodes carry only their fixed header as `size` while their
+    /// nested fields run on into the payload (netlink attributes beyond
+    /// the 16-byte nlmsghd layer node, bluetooth/BNEP, Geneve options) —
+    /// those fields are real wire bytes and stay. Size-0 fields at the
+    /// boundary stay (position markers, S1AP's protocolIEs pattern).
+    fn drop_out_of_frame(fields: &mut Vec<PdmlField>, frame_end: u32) {
+        fields.retain(|f| f.size == 0 || f.pos + f.size <= frame_end);
+    }
     let mut best: Option<PdmlProtocol> = None;
     // IPv6-style PDML nests extension-header protos INSIDE the enclosing
     // `<proto>` element (mipv6 inside ipv6, hopopts inside ipv6) — the
@@ -969,6 +986,14 @@ pub fn extract_protocol_from_pdml_tree(
             let mut fields = Vec::new();
             collect_tree_fields(&proto.fields, &mut fields);
             repair_tree_fields(&mut fields);
+            // The frame end: the furthest byte any dissected layer reaches
+            // (the `frame` node's size; max over nodes for robustness).
+            let frame_end = packet
+                .iter()
+                .map(|p| p.pos + p.size)
+                .max()
+                .unwrap_or(0);
+            drop_out_of_frame(&mut fields, frame_end);
             let cand = PdmlProtocol {
                 name: proto.name.clone(),
                 show_name: proto.show_name.clone(),

@@ -436,6 +436,10 @@ pub(super) const STACK_ROUTES: &[(&str, &str, &str, u64)] = &[
     ("NBSS", "TCP", "dst_port", 445),
     ("NBSS", "TCP", "dst_port", 139),
     ("SMB", "NBSS", "type", 0x00),
+    // SMB2 rides the same NBSS carrier (the smb2.pcap template dissects
+    // nbss@54 + smb2@58) — the direct TCP route read every header field
+    // 4 bytes early.
+    ("SMB2", "NBSS", "type", 0x00),
     ("LDAP", "TCP", "dst_port", 389),
     ("Diameter", "TCP", "dst_port", 3868),
     ("AMQP", "UpperPDU", "_always", 0),
@@ -476,7 +480,9 @@ pub(super) const STACK_ROUTES: &[(&str, &str, &str, u64)] = &[
     // ── Additional TCP routes ──
     ("HTTP2", "TCP", "dst_port", 443),
     ("IEC_MMS", "TCP", "dst_port", 102),
-    ("SMB2", "TCP", "dst_port", 445),
+    // (SMB2's direct TCP 445 route moved up: the wire carries the 4-byte
+    // NBSS session header first — SMB2 now rides the NBSS carrier, like
+    // SMB.)
     ("AMQP", "TCP", "dst_port", 5672),
     ("STT", "UpperPDU", "_always", 0),
     ("ZeroMQ", "TCP", "dst_port", 5555),

@@ -5,70 +5,23 @@ from scapy.packet import Packet, bind_layers
 from scapy.fields import *
 from scapy.layers.inet import *
 from scapy.layers.inet6 import *
-
-
-class _SentinelListField(PacketListField):
-
-    """Repeats the element class until a fixed-width sentinel, consuming
-    the sentinel itself (build() appends it after the list). Used for
-    EndMark-terminated groups (MRP End Mark 0x0000, DHCP End option 255).
-    """
-
-    __slots__ = ['sentinel']
-
-    def __init__(self, name, default, cls, value, bits):
-        PacketListField.__init__(self, name, default, cls)
-        self.sentinel = value.to_bytes(bits // 8, 'big')
-
-    def addfield(self, pkt, s, val):
-        return s + b''.join(self.i2m(pkt, v) for v in val) + self.sentinel
-
-    def getfield(self, pkt, s):
-        from scapy.config import conf
-        lst = []
-        remain = s
-        n = len(self.sentinel)
-        while remain:
-            if len(remain) >= n and remain[:n] == self.sentinel:
-                return remain[n:], lst
-            try:
-                p = self.cls(remain)
-            except Exception:
-                if conf.debug_dissector:
-                    raise
-                return b'', lst + [conf.raw_layer(load=remain)]
-            if conf.padding_layer in p:
-                pad = p[conf.padding_layer]
-                nxt = pad.load
-                del pad.underlayer.payload
-            else:
-                nxt = b''
-            if nxt == remain:
-                break  # no progress: element consumed nothing
-            lst.append(p)
-            remain = nxt
-        return b'', lst
-class MRPtlv(Packet):
-    name = "MRP tlv"
-    fields_desc = [
-        ByteField("type", 2),
-        ByteField("length", 18),
-        ShortField("prio", 0),
-        MACField("sa", "02:00:00:00:00:02"),
-        ShortField("port_role", 0),
-        ShortField("ring_state", 0),
-        ShortField("transition", 0),
-        IntField("timestamp", 0),
-    ]
-
-
 class MRP(Packet):
     name = "MRP"
     PROTOCOL_NAME = "MRP"
     fields_desc = [
-        ShortField("version", 1),
-        _SentinelListField("tlv", [MRPtlv() for _ in range(1)], MRPtlv, 0, 16),
+        ShortField("version", 0),
+        ByteEnumField("type", 0, {}),
+        ByteField("length", 0),
+        ShortField("prio", 0),
+        BitField("sa", 0, 48),
+        ShortField("port_role", 0),
+        ShortField("ring_state", 0),
+        ShortField("transition", 0),
+        IntField("time_stamp", 0),
+        ByteEnumField("type_2", 0, {}),
+        ByteField("length_2", 0),
     ]
+    # Sanitized IR field names: pn_mrp.version → version, pn_mrp.type → type, pn_mrp.length → length, pn_mrp.prio → prio, pn_mrp.sa → sa, pn_mrp.port_role → port_role, pn_mrp.ring_state → ring_state, pn_mrp.transition → transition, pn_mrp.time_stamp → time_stamp, pn_mrp.type → type_2, pn_mrp.length → length_2
 
 
 from scapy.layers.l2 import Ether
