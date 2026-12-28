@@ -536,8 +536,16 @@ pub fn pdml_name_alias(proto: &str) -> Option<&'static str> {
         "FINGER" => Some("finger"),
         // NLAttr rides the netlink layer (DLT 253 netlink-route family)
         "NLATTR" => Some("netlink"),
-        // iSER over RoCEv2: the transport layer is infiniband
-        "ISER" => Some("infiniband"),
+        // iSER over RoCEv2 (batch 4, retired with cause): the transport
+        // layer is infiniband (BTH), but that layer is NOT an iser
+        // dissection — tshark's iser dissectors (infiniband.payload
+        // heuristic + tcp target_ports 3260) never fire on our template
+        // (measured: BTH opcodes 0-7/0x20/0x28 × iser flag bytes 80/81/c0
+        // all fail; no TCP leg either), so the infiniband alias paired
+        // the TRANSPORT's bth.* fields against the walk's iser def — a
+        // category error that measured 10 gaps of transport fields as
+        // iser def gaps. Without the alias iSER is honestly P1-missing
+        // (tshark cannot dissect the iSER layer of the template).
         // ATM RFC1483 (DLT 100) dissects as the llc layer
         "ATM" => Some("llc"),
         // InfiniBand sub-protocols
@@ -943,8 +951,23 @@ pub fn extract_protocol_from_pdml_tree(
         });
     }
     let mut best: Option<PdmlProtocol> = None;
+    // IPv6-style PDML nests extension-header protos INSIDE the enclosing
+    // `<proto>` element (mipv6 inside ipv6, hopopts inside ipv6) — the
+    // tree parse keeps them as PdmlProtoNode children, so the walk
+    // over top-level protos alone misses them. Flatten recursively:
+    // every nested proto joins the scan at its own tree level.
+    fn flatten_protos<'a>(proto: &'a PdmlProtoNode, out: &mut Vec<&'a PdmlProtoNode>) {
+        out.push(proto);
+        for child in &proto.children {
+            flatten_protos(child, out);
+        }
+    }
     for packet in packets {
+        let mut protos: Vec<&PdmlProtoNode> = Vec::new();
         for proto in packet {
+            flatten_protos(proto, &mut protos);
+        }
+        for proto in protos {
             if proto.name != dissector_name {
                 continue;
             }
@@ -1007,6 +1030,102 @@ fn diagram_bits(show_name: &str) -> Option<(usize, usize)> {
 /// Fields whose `pos` sits below the protocol's own start (RBSP
 /// pseudo-views such as h265.pic_type, which tshark reports at pos 0)
 /// carry no wire placement and are skipped.
+/// Extract a nested subtree by its wrapper field name (the gre layer's
+/// `gre.wccp.redirect_header`): find the base layer, locate the wrapper
+/// node (recursively — it may sit below other wrappers), then collect
+/// its span with the same rules as [`extract_protocol_from_pdml_tree`]
+/// (the wrapper itself is display grouping and stays out; nested
+/// wrappers that overlap their own children drop in favor of the
+/// children). Unlike matching a flattened base def's field list, the
+/// wrapper need NOT survive the wrapper-drop rule —
+/// `gre.wccp.redirect_header` spans its six leaf children, is dropped
+/// from the base layer's fields, and the subtree claim must still
+/// address it. Field positions stay absolute; `to_protocol_def`
+/// rebases to `pdml.pos` (the wrapper's start).
+pub fn extract_subtree_from_pdml_tree(
+    packets: &[Vec<PdmlProtoNode>],
+    base_layer: &str,
+    slot: &str,
+) -> Option<PdmlProtocol> {
+    // Self-contained mirror of extract_protocol_from_pdml_tree's
+    // collection semantics (those helpers are nested there): drop
+    // named wrappers that overlap their own children, keep size-0
+    // wrappers and hidden/expert recursion, and never emit empty
+    // names/_ws.expert.
+    fn overlaps_descendant(f: &PdmlFieldNode) -> bool {
+        fn any_overlap(nodes: &[PdmlFieldNode], pos: u32, size: u32) -> bool {
+            nodes.iter().any(|c| {
+                (!c.name.is_empty()
+                    && c.name != "_ws.expert"
+                    && !c.hide
+                    && c.size > 0
+                    && c.pos < pos + size
+                    && pos < c.pos + c.size)
+                    || any_overlap(&c.children, pos, size)
+            })
+        }
+        f.size > 0 && any_overlap(&f.children, f.pos, f.size)
+    }
+    fn collect(fields: &[PdmlFieldNode], out: &mut Vec<PdmlField>) {
+        for f in fields {
+            if f.name.is_empty() || f.name == "_ws.expert" {
+                collect(&f.children, out);
+                continue;
+            }
+            if !f.hide {
+                if overlaps_descendant(f) {
+                    collect(&f.children, out);
+                    continue;
+                }
+                out.push(PdmlField {
+                    name: f.name.clone(),
+                    show_name: f.show_name.clone(),
+                    pos: f.pos,
+                    size: f.size,
+                    value: f.value.clone(),
+                    show: f.show.clone(),
+                    hide: f.hide,
+                });
+            }
+            collect(&f.children, out);
+        }
+    }
+    fn find_wrapper<'a>(fields: &'a [PdmlFieldNode], slot: &str) -> Option<&'a PdmlFieldNode> {
+        for f in fields {
+            if f.name == slot && f.size > 0 {
+                return Some(f);
+            }
+            if let Some(hit) = find_wrapper(&f.children, slot) {
+                return Some(hit);
+            }
+        }
+        None
+    }
+    for packet in packets {
+        for proto in packet {
+            if proto.name != base_layer {
+                continue;
+            }
+            let wrapper = find_wrapper(&proto.fields, slot)?;
+            let (lo, hi) = (wrapper.pos, wrapper.pos + wrapper.size);
+            let mut fields = Vec::new();
+            collect(&wrapper.children, &mut fields);
+            fields.retain(|f| f.size > 0 && f.pos >= lo && f.pos + f.size <= hi);
+            if fields.is_empty() {
+                continue;
+            }
+            return Some(PdmlProtocol {
+                name: slot.to_string(),
+                show_name: proto.show_name.clone(),
+                pos: lo,
+                size: hi.saturating_sub(lo),
+                fields,
+            });
+        }
+    }
+    None
+}
+
 pub fn extract_protocol_from_pdml_tree_bits(
     packets: &[Vec<PdmlProtoNode>],
     dissector_name: &str,

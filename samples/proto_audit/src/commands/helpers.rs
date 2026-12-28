@@ -191,10 +191,11 @@ const TEMPLATE_IR_CLAIMS: &[&str] = &[
 /// construction candidate (the def IS tshark's own dissection of the
 /// template bytes). GTP-C rides the same rule with a slot override
 /// (the GTPv2-C control-plane template dissects under `gtpv2`, not the
-/// name-table's generic `gtp`). GRE_WCCPv2 and SixToFour stay rejected:
-/// their templates dissect no target layer at all (GRE payload is
-/// plain IP; the 6to4 encapsulation shows only as inner `ipv6`) —
-/// hand-def cases, not claim cases.
+/// name-table's generic `gtp`). SixToFour stayed rejected until batch 2
+/// (its payload IS the IPv6 packet — the `ipv6` slot claim); GRE_WCCPv2
+/// stayed rejected until batch 4 (its layer is the monolithic `gre` with
+/// the WCCP redirection as the `gre.wccp.*` subtree — the dotted-slot
+/// subtree rule reaches it; see TEMPLATE_IR_TREE_CLAIMS).
 
 const TEMPLATE_IR_TREE_CLAIMS: &[&str] = &[
     "S1AP", "NGAP", "H245", "T38", "RTMP",
@@ -237,6 +238,83 @@ const TEMPLATE_IR_TREE_CLAIMS: &[&str] = &[
     // nested service-parameter subtrees — FLOGI's logi/cls fields (22
     // gaps in the batch-3 artifact). Tree claim keeps them.
     "FC_ELS_FLOGI",
+    // ir-def-quality batch 4: tree claims for monolithic/nested layers.
+    // LoRaWAN: tshark nests the frame header under `lorawan.fhdr.*`
+    // (fctrl's bit-flags under fhdr.fctrl.*) — the flat extractor drops
+    // the subtree. Rides exported_pdu (UpperPDU, _always route).
+    "LoRaWAN",
+    // SSP frame header: the lua/sas_ssp.lua dissector nests the whole
+    // header under `ssp.frame_hdr.*` (hashed_dest_addr, the _r_a/_r_b
+    // bit-flags, changing_data_ptr …) — the flat extractor keeps only the
+    // bare slot fields. The SSP_IU siblings are already clean.
+    "SSP_Frame_Hdr",
+    // NC-SI: tshark decomposes the 2-byte IAN/IID and the 2-byte type
+    // into sub-views (`ncsi.type.code_masked`, `ncsi.type.resp`, …) the
+    // flat extractor drops; the fixed header carries them as bitfields.
+    "NC-SI",
+    // SOME/IP: the 16-byte header's message-id/service-id/method-id
+    // views and the nested header fields — the flat def dropped them all
+    // (agree 0). Rides UDP 30490 (decode-as hint in the scan).
+    "SOME_IP",
+    // XCP-on-UDP: tshark nests `xcp.header_eth.*` and `xcp.packet.*`
+    // under the xcp layer (the UAT-mapped dissection) — flat drops both.
+    "XCP",
+    // BLE LL: the data header's bit-flags live under
+    // `btle.data_header.*` (llid, nesn, sn, md, …) — flat drops the
+    // subtree (the template's btle layer is malformed-flagged but the
+    // fields dissect).
+    "BLE_LL",
+    // MRP: tshark's layer is `pn_mrp` (Profinet MRP) — the slot override
+    // addresses it; the nested option/block subtrees flat-drop.
+    "MRP",
+    // DNS family: the scapy def is a TCP-framed shape (a 16-bit length
+    // prefix shifts every field and models the record sections as 16-bit
+    // ints) — the tree claims adopt tshark's own dissection (the question
+    // subtree with the label-encoded name at its actual extent, then
+    // qtype/qclass). The computed views (name.len/count.labels) are the
+    // framing carve-out's business, not def fields.
+    "DNS", "LLMNR", "mDNS",
+    // DHCP: the chaddr/sname/file fixed fields and the option TLV tail —
+    // the tree claim adopts the template's dissection (option.type/
+    // length/value at their actual per-template offsets, the hw.mac_addr
+    // view over chaddr).
+    "DHCP", "DHCPv6",
+    // GRE WCCPv2 (batch 1 rejected "no target layer" — the dotted-slot
+    // subtree rule now reaches it): the WCCP redirection header is the
+    // `gre.wccp.*` subtree of the monolithic gre layer (batch 1 couldn't
+    // address a nested subtree; the base-layer + named-subtree
+    // extraction can).
+    "GRE_WCCPv2",
+    // HTTP (batch 4, retired with cause): no extractor models it
+    // (scapy/etherparse/tshark come up empty), so the scan's walk
+    // carries the 0-field name-mapping anchor and the 7 text-header
+    // views (method/uri/version/host/user-agent/request.line ×2) gap.
+    // A tree claim DOES join the scan 100% (measured: 5 agree + 2
+    // re-views), but it FAILS validate's split rule — the request
+    // line's variable-length fields tile with _pad fills that overlap
+    // (http.request.method[0:24] vs _pad0), 6 uncovered mismatches
+    // against the claim's own roundtrip. The claim cannot ship
+    // (crosscheck AND validate must both hold); same class as the
+    // batch-1 SIP/IRC claims, which FAIL the same split rule today
+    // (0/20 and 0/8) — the text-header family can't be claimed until
+    // the pad tiling models variable lines.
+    // "HTTP",
+    // Long-tail claims (batch 4): CoAP (the token + the option TLV
+    // views at their per-template offsets), GTP_Prime (the CDR header
+    // under the decode-as hint), PPI (the 802.11 per-packet header),
+    // IPv6_MobileIP (the mobility header; slot override below — tshark's
+    // layer is `mipv6`, the name-table slot `mip6` names the field
+    // prefix).
+    "CoAP", "GTP_Prime", "PPI", "IPv6_MobileIP",
+    // ERSPAN (batch 4, retired with cause): the claim extracts the
+    // type-II header fine (3 fields after the same-offset bitfield
+    // dedup) but joins 0/8 — the walk's GRE def consumes 16 bytes for
+    // the template's 8-byte GRE header (checksum-only variant), so
+    // the ERSPAN layer starts 8 bytes late and every field misses.
+    // The flag-conditional GRE header (checksum/key/seq present per
+    // the flags word) needs def-model support, not a claim — same for
+    // ERSPAN_V3. Both rows stand at 0% until that lands.
+    // "ERSPAN",
     // ir-def-quality batch 3: the NBSS hop. NBSS is claim-only (no
     // xdp2/kernel/scapy def — the 4-byte session header has no in-repo
     // struct); the claim extracts the nbss layer from the smb.pcap
@@ -345,11 +423,20 @@ fn try_template_ir(
             // subtree (IB: `infiniband.aeth` → the `infiniband` tree's
             // aeth fields, rebased to the AETH header's own bytes)
             (Some((base, _)), None) => {
-                let base = extractors::tshark::extract_protocol_from_pdml_tree(
-                    &packets,
-                    base,
-                )?;
-                subtree_pdml(&base, slot)?
+                // Tree-based subtree extraction first: the wrapper need
+                // not have survived the base extract's wrapper-drop rule
+                // (gre.wccp.redirect_header spans its leaf children, so
+                // the flattened base def no longer carries it — the
+                // tree node does). The flattened lookup stays as
+                // fallback for IB-family wrappers that never overlap.
+                let sub = extractors::tshark::extract_subtree_from_pdml_tree(
+                    &packets, base, slot,
+                )
+                .or_else(|| {
+                    extractors::tshark::extract_protocol_from_pdml_tree(&packets, base)
+                        .and_then(|b| subtree_pdml(&b, slot))
+                })?;
+                sub
             }
             (_, pdml) => pdml?,
         }
@@ -497,6 +584,19 @@ fn template_claim_slot<'a>(proto: &str, slot: &'a str) -> &'a str {
         // layer directly — the flat extractor loses the nested
         // service-parameter subtrees (FLOGI's logi/cls).
         "FC_ELS_FLOGI" => "fcels",
+        // MRP: tshark's layer is `pn_mrp` (Profinet MRP) — the
+        // name-table slot `mrp` names the protocol family, no layer
+        // carries it. The claim extracts the real layer directly.
+        "MRP" => "pn_mrp",
+        // GRE WCCPv2 (batch-1 rejection, retired in batch 4): no
+        // `wccp` layer exists — the WCCP redirection header is the
+        // `gre.wccp.redirect_header` SUBTREE of the monolithic gre
+        // layer (dotted slot, base + named-subtree extraction).
+        "GRE_WCCPv2" => "gre.wccp.redirect_header",
+        // IPv6 Mobile IP: tshark's layer is `mipv6`; the name-table
+        // slot `mip6` names the FIELD prefix (mip6.proto …), not a
+        // layer. The claim extracts the real layer directly.
+        "IPv6_MobileIP" => "mipv6",
         _ => slot,
     }
 }
