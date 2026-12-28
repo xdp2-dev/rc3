@@ -9,11 +9,15 @@ class IEEE802_11_Data(Packet):
     name = "IEEE802_11_Data"
     PROTOCOL_NAME = "IEEE802_11_Data"
     fields_desc = [
-        ShortField("fc", 0),
+        ByteEnumField("type_subtype", 0, {}),
+        ByteField("ds", 0),
         ShortField("duration", 0),
-        BitField("ra", 0, 48),
-        BitField("ta", 0, 48),
-        BitField("bssid", 0, 48),
+        BitField("lg", 0, 24),
+        BitField("_pad0", 0, 24),
+        BitField("lg_2", 0, 24),
+        BitField("_pad1", 0, 24),
+        BitField("lg_3", 0, 24),
+        BitField("_pad2", 0, 24),
         ShortField("frag", 0),
     ]
-    # Sanitized IR field names: wlan.fc → fc, wlan.duration → duration, wlan.ra → ra, wlan.ta → ta, wlan.bssid → bssid, wlan.frag → frag
+    # Sanitized IR field names: wlan.fc.type_subtype → type_subtype, wlan.fc.ds → ds, wlan.duration → duration, wlan.ra.lg → lg, wlan.ta.lg → lg_2, wlan.bssid.lg → lg_3, wlan.frag → frag

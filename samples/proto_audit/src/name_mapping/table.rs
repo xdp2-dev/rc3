@@ -1009,6 +1009,8 @@ pub fn protocol_table() -> Vec<ProtocolNames> {
             .libpcap("nfs_header", "pcap/proto_audit/nfs.h"),
         PN::new("SMB", 32)
             .xdp2("xdp2_parse_smb").scapy("SMB_Header").tshark("smb").variable()
+            .kernel("smb_hdr", "fs/smb/common/smb1pdu.h")
+            .xdp2_hdr("smb_hdr", "xdp2/proto_defs/management/proto_smb.h")
             .suricata("smb", "SmbHeader")
             .etherparse("SMB_HeaderHeader", "src/proto_audit/smb.rs")
             .libpcap("smb_header", "pcap/proto_audit/smb.h"),
@@ -1024,6 +1026,8 @@ pub fn protocol_table() -> Vec<ProtocolNames> {
             .rfcs(&[1002]),
         PN::new("SMB2", 64)
             .xdp2("xdp2_parse_smb2").scapy("SMB2_Header").tshark("smb2").variable()
+            .kernel("smb2_hdr", "fs/smb/common/smb2pdu.h")
+            .xdp2_hdr("smb2_hdr", "xdp2/proto_defs/management/proto_smb2.h")
             .etherparse("SMB2_HeaderHeader", "src/proto_audit/smb2.rs")
             .libpcap("smb2_header", "pcap/proto_audit/smb2.h"),
         PN::new("ONC-RPC", 4)
