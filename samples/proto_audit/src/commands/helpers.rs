@@ -339,6 +339,33 @@ const TEMPLATE_IR_TREE_CLAIMS: &[&str] = &[
     // roundtrip scan names its template's protocol, whose decode-as
     // preference dispatches SMB2 through the carrier.
     "SMB2",
+    // NetFlow v5: the monolithic-layer class (same as FC_ELS_FLOGI's
+    // `fcels`) — tshark dissects the whole v5 datagram (24-byte header
+    // + the 48-byte flow records) as ONE `cflow` layer, so the flat
+    // extractor's def is the header only and every record field lands
+    // beyond-header (21 of 30). The claim adopts header + record[0]
+    // (72 bytes): timestamp/timedelta surface as 8-byte fields with
+    // unix_secs/unix_nsecs-style re-views nested under them, the
+    // contained-view drop keeps the primaries, and the two 2-byte
+    // views at offset 22 (samplingmode/samplerate) dedup to one.
+    // The slot is shared with NetFlow v9 (both dissect as `cflow`),
+    // but the claim reads THIS protocol's own template.
+    "NetFlow v5",
+    // FDDI: the walk's def was the xdp2 tree's 9-byte
+    // fc/daddr/saddr/hdr shape (daddr ONE byte — tshark's dst is 6),
+    // so dst/addr never joined. The claim adopts tshark's view of the
+    // exported_pdu template: fc + dst (the capture is truncated — no
+    // src, tshark marks it malformed; the claim models the 7 dissected
+    // bytes and the hidden `fddi.addr`/`fddi.dst` duplicate views
+    // dedup away).
+    "FDDI",
+    // NTP: tshark's v4 dissection surfaces the four 8-byte timestamps
+    // as single fields (reftime/org/rec/xmt) while every in-repo def
+    // splits them into _sec/_frac pairs — no P1 view ever joins the
+    // splits (the covered-split test needs an AGREED field to overlap).
+    // The claim adopts tshark's monolithic views; flags keeps the
+    // byte view (li/vn/mode sub-views join as duplicate views).
+    "NTP",
     // HTTP stayed rejected — see the retired-claims note above.
 ];
 
@@ -362,6 +389,13 @@ pub(crate) const TEMPLATE_IR_BITS_CLAIMS: &[&str] = &[
     "RTP_H264",
     "RTP_H265",
     "RTP_MPEG",
+    // X.25: the PLP header is bitfields all the way down — gfi/a/d/
+    // mod/lcn are sub-byte views of the first 16-bit word (the flat
+    // conversion would collapse them onto one offset) and the walk's
+    // def stopped at 3 of the 5 dissected bytes (type + the two 4-bit
+    // address-length nibbles + the X.263 id beyond it). The bits parse
+    // reads the showname diagrams and places a/d/mod/lcn exactly.
+    "X25",
 ];
 
 /// Find the protocol's own template capture — the round-trip plan's

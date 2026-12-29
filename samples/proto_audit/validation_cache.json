@@ -865,7 +865,7 @@
     "fields_agree": 2,
     "total_fields": 7,
     "fields_mismatch": 5,
-    "timestamp": "1798437922"
+    "timestamp": "1798511883"
   },
   "FINGER": {
     "validation_tier": "Gold",
@@ -2503,7 +2503,7 @@
     "fields_agree": 6,
     "total_fields": 22,
     "fields_mismatch": 16,
-    "timestamp": "1798438159"
+    "timestamp": "1798511888"
   },
   "NTS": {
     "validation_tier": "Gold",
@@ -2591,10 +2591,10 @@
   },
   "NetFlow v5": {
     "validation_tier": "Gold",
-    "fields_agree": 1,
-    "total_fields": 32,
-    "fields_mismatch": 13,
-    "timestamp": "1798438167"
+    "fields_agree": 23,
+    "total_fields": 29,
+    "fields_mismatch": 6,
+    "timestamp": "1798511876"
   },
   "NetFlow v9": {
     "validation_tier": "Gold",
@@ -4089,10 +4089,10 @@
   },
   "X25": {
     "validation_tier": "Gold",
-    "fields_agree": 0,
-    "total_fields": 6,
-    "fields_mismatch": 3,
-    "timestamp": "1798438384"
+    "fields_agree": 8,
+    "total_fields": 8,
+    "fields_mismatch": 0,
+    "timestamp": "1798511881"
   },
   "XCP": {
     "validation_tier": "Gold",
